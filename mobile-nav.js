@@ -1,4 +1,4 @@
-/* AutoMaster V4.2 — mobile navigation, role context is demo-only. */
+/* AutoMaster V4.3 — shared navigation, role context is demo-only. */
 (() => {
   const home = location.pathname.endsWith('/preview-v3/') || location.pathname.endsWith('/preview-v3/index.html') || location.pathname.endsWith('/preview-v3');
   const page = home ? 'home' : location.pathname.split('/').pop().replace(/\.html$/,'') || 'home';
@@ -70,6 +70,33 @@
     const chosen=page==='prices'?'prices':['mechanics','mechanic','sto','empty'].includes(page)?'mechanics':'services';
     sub.innerHTML=[['services','Услуги'],['mechanics','Мастера и СТО'],['prices','Цены']].map(([p,l])=>'<a href="'+url(p)+'"'+(chosen===p?' aria-current="location"':'')+'>'+l+'</a>').join('');
     document.querySelector('main')?.prepend(sub);
+  }
+  // Desktop uses the same five destinations and current role as the mobile bar.
+  // The original layout stays intact on mobile; its desktop shell is presentational.
+  const layout=document.querySelector('.layout');
+  if(layout){
+    const shell=document.createElement('div');shell.className='am-desktop-shell'+(home?' am-desktop-home':'');
+    const rail=document.createElement('aside');rail.className='am-desktop-rail';
+    const workspace=document.createElement('div');workspace.className='am-desktop-workspace';
+    const desktopLinks=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы',role==='client'?'my-orders':'orders')+link('cabinet','Кабинет',current.dashboard);
+    const deskSub=(links)=>links.map(([p,l])=>'<a href="'+url(p)+'"'+(page===p?' aria-current="page"':'')+'><span>'+l+'</span><span aria-hidden="true">›</span></a>').join('');
+    rail.innerHTML='<div class="am-rail-caption">Основное меню</div><nav class="am-desktop-nav" aria-label="Основная навигация">'+desktopLinks+'</nav>'+
+      '<div class="am-desktop-role"><label for="am-desktop-role-select">Демо-режим</label><select id="am-desktop-role-select" aria-label="Выбрать демо-роль">'+Object.entries(roles).map(([k,r])=>'<option value="'+k+'"'+(k===role?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>'+
+      (active==='cabinet'?'<nav class="am-rail-sub" aria-label="Разделы кабинета"><div class="am-rail-caption">Личный кабинет</div>'+deskSub(current.links.filter(([p])=>p!==current.dashboard))+'</nav>':'')+
+      '<details class="am-rail-more"'+(['help','about','directory','login','mechanic-join','discussion'].includes(page)?' open':'')+'><summary>Дополнительно</summary><nav aria-label="Дополнительные разделы" class="am-rail-sub">'+deskSub([['discussion','Обсуждения'],['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация'],['mechanic-join','Стать мастером'],['directory','Все экраны проекта']])+'</nav></details>'+
+      '<p class="am-desktop-demo-note">Демо-версия · данные вымышлены</p>';
+    rail.querySelector('#am-desktop-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(next)location.href=url(next.dashboard)});
+    layout.before(shell);shell.append(rail,workspace);
+    if(home){
+      const hero=document.querySelector('.hero');if(hero)workspace.append(hero);
+      const popular=layout.querySelector('.left .popular'),right=layout.querySelector('.right');
+      if(popular&&right){const copy=popular.cloneNode(true);copy.classList.add('am-desktop-popular');right.append(copy)}
+      const desktopSearch=document.createElement('button');desktopSearch.type='button';desktopSearch.className='am-desktop-search';desktopSearch.innerHTML=icon('search')+'<span>Поиск по ленте</span>';
+      desktopSearch.addEventListener('click',()=>document.getElementById('search-dialog')?.showModal());
+      document.querySelector('.head-actions')?.prepend(desktopSearch);
+    }
+    workspace.append(layout);
+    document.documentElement.classList.add('am-desktop-ready');
   }
   document.documentElement.classList.add('am-mobile-ready');
 })();
