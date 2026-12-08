@@ -1,4 +1,4 @@
-/* AutoMaster V4.4 — location-first demo. Real users, orders and geocoding require a backend.
+/* AutoMaster V4.5 — location-first demo. Real users, orders and geocoding require a backend.
    Set a domain-restricted Yandex JavaScript API 2.1 browser key below to enable Yandex.
    Until then, the preview uses small, on-demand OpenStreetMap raster maps. */
 (() => {
@@ -38,13 +38,16 @@ const tasks=[
  ['Диагностика','Запах в салоне после прогрева','Появился необычный запах. Хотелось бы проверить, нет ли течи или неисправности.'],
  ['Электрика','Не включается обогрев заднего стекла','Кнопка горит, но стекло не оттаивает. Нужна проверка цепи.']
 ];
-const cars=['LADA Largus · 2019','Ford Focus III · 2013','LADA Vesta · 2019','Kia Rio · 2020','Hyundai Solaris · 2018','Renault Logan · 2016','Volkswagen Polo · 2019','BMW 3 · 2015','Toyota Corolla · 2017','Haval Jolion · 2022','Geely Coolray · 2023','LADA Granta · 2021','Skoda Rapid · 2018','Nissan Qashqai · 2016'];
+const cars=['LADA Largus · 2019','Ford Focus III · 2013','LADA Vesta · 2019','Kia Rio · 2020','Hyundai Solaris · 2018','Renault Logan · 2016','Volkswagen Polo · 2019','BMW 3 · 2015','Toyota Corolla · 2017','Haval Jolion · 2022','Geely Coolray · 2023','LADA Granta · 2021','Skoda Rapid · 2018','Nissan Qashqai · 2016','LADA Priora · 2012'];
+const vehiclePhotos={'LADA Largus':'largus.webp','Ford Focus III':'focus.webp','LADA Priora':'feed-priora.webp'};
+const taskPhotos={'Подвеска':'suspension.webp','ТО':'oil.webp','Трансмиссия':'clutch.webp','Двигатель':'feed-engine.webp','Диагностика':'feed-workshop.webp'};
+function photoFor(car,category){const model=car.split(' · ')[0];return vehiclePhotos[model]?{file:vehiclePhotos[model],caption:'Иллюстрация автомобиля'}:taskPhotos[category]?{file:taskPhotos[category],caption:'Иллюстрация работ'}:null}
 const names=['Алексей П.','Дмитрий К.','Илья М.','Марина С.','Андрей В.','Олег Н.','Анна Р.','Сергей Т.','Павел Д.','Виктор А.','Елена М.','Роман Л.','Максим В.','Ирина К.'];
 const rows=Object.entries(cities).flatMap(([city,{districts}],ci)=>{
  const ds=Object.entries(districts);
  return Array.from({length:48},(_,i)=>{
- const t=tasks[(i+ci*5)%tasks.length],d=ds[(i*5+Math.floor(i/ds.length))%ds.length],car=cars[(i*3+ci)%cars.length];
- return {id:'r'+ci+'-'+i,city,district:d[0],lat:d[1][0]+((i%5)-2)*.0015,lon:d[1][1]+((i%7)-3)*.0014,category:t[0],title:t[1],description:t[2],car,author:names[(i+ci*3)%names.length],minutes:12+i*29+(ci*3),comments:(i*7+3)%19,offers:(i*3)%7};
+ const t=tasks[(i+ci*5)%tasks.length],d=ds[(i*5+Math.floor(i/ds.length))%ds.length],car=cars[(i*7+ci)%cars.length];
+ return {id:'r'+ci+'-'+i,city,district:d[0],lat:d[1][0]+((i%5)-2)*.0015,lon:d[1][1]+((i%7)-3)*.0014,category:t[0],title:t[1],description:t[2],car,photo:photoFor(car,t[0]),author:names[(i+ci*3)%names.length],minutes:12+i*29+(ci*3),comments:(i*7+3)%19,offers:(i*3)%7};
  });
 });
 const defaultLocation={city:'Москва',district:'',street:'',lat:null,lon:null,radius:0,precision:'city'};
@@ -81,45 +84,72 @@ function syncHeader(){
  $$('.am-location-link').forEach(x=>x.href=regionURL());
 }
 syncHeader();
+function mediaPhoto(photo,{detail=false,href=null}={}){
+ if(!photo)return null;const figure=href?a(href,'am-request-photo'):el('figure','am-request-photo');if(detail)figure.classList.add('am-photo-detail');
+ const img=el('img');img.src=photo.url||base+'assets/'+photo.file;img.alt=photo.caption||'Фото пользователя';img.loading='lazy';img.decoding='async';
+ const caption=el('span','am-photo-caption',photo.caption||'Фото пользователя');figure.append(img,caption);
+ img.addEventListener('error',()=>figure.remove());return figure;
+}
+function iconGraphic(name){const paths={chat:'M4 5h16v12H9l-5 4z',offer:'M5 4h14v16H5z M8 8h8 M8 12h8',car:'M4 16v4 M20 16v4 M3 10l3-6h12l3 6v7H3z M3 10h18 M7 14h2 M15 14h2'};const x=el('span','am-inline-icon');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';return x}
+function starRating(p){const rating=el('span','am-star-rating');rating.append(el('span','am-star','★'),el('b','',p.rating.replace('.',',')),el('small','','· '+p.count+' отзывов'));return rating}
+function mountEngine(){
+ const svg=$('[data-am-engine]');if(!svg)return;
+ const cylinders=$$('[data-am-cylinder]',svg).map((g,i)=>({x:38+i*54,piston:$('[data-am-piston]',g),rod:$('[data-am-rod]',g),pin:$('[data-am-pin]',g),combustion:$('[data-am-combustion]',g),phase:(i===1||i===2)?Math.PI:0}));
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');let visible=true,frame=0;
+ function draw(t){for(const c of cylinders){const angle=t/850+c.phase,x=c.x+12*Math.sin(angle),y=85+12*Math.cos(angle),py=37+11*Math.cos(angle),offset=py-44;c.piston.setAttribute('transform','translate(0 '+offset.toFixed(2)+')');c.rod.setAttribute('x2',x.toFixed(2));c.rod.setAttribute('y2',y.toFixed(2));c.rod.setAttribute('y1',py.toFixed(2));c.pin.setAttribute('cx',x.toFixed(2));c.pin.setAttribute('cy',y.toFixed(2));c.combustion.setAttribute('height',Math.max(1,py-29).toFixed(2))}}
+ function tick(t){frame=0;if(!visible||document.hidden||motion.matches)return;draw(t);frame=requestAnimationFrame(tick)}
+ function start(){if(frame)cancelAnimationFrame(frame);frame=0;if(!visible||document.hidden||motion.matches){draw(0);return}frame=requestAnimationFrame(tick)}
+ if('IntersectionObserver'in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;start()}).observe(svg)}
+ document.addEventListener('visibilitychange',start);motion.addEventListener('change',start);draw(0);start();
+}
+function nearbyMasters(l){
+ const ps=localRows(providers,l).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.rating)-Number(a.rating)).slice(0,3);
+ const rail=el('aside','am-nearby-masters'),section=el('section','am-masters-card'),title=el('h2','','Мастера рядом');
+ section.append(title,el('p','am-masters-sub','Исполнители в выбранном районе'));
+ if(!ps.length)section.append(el('p','am-masters-sub','Пока нет исполнителей в этой области.'));
+ for(const p of ps){const row=a(base+(p.type==='СТО'?'sto':'mechanic')+'.html?pid='+p.id,'am-master-row');const avatar=el('span','am-master-avatar',p.type==='СТО'?'СТО':p.name.split(' ').pop().slice(0,1));const info=el('div','am-master-short');info.append(el('b','',p.name),starRating(p),el('small','',p.district+(p.km===null?'':' · ≈ '+distText(p.km))));row.append(avatar,info);section.append(row)}
+ section.append(a(base+'mechanics.html','am-masters-all','Все мастера и СТО ›'),el('p','am-masters-demo','Демонстрационные рейтинги'));rail.append(section);return rail;
+}
 function topicButtons(target,callback){
  topics.forEach(t=>{const b=el('button','am-topic', '# '+t);b.type='button';b.dataset.topic=t;b.addEventListener('click',()=>callback(t));target.append(b)});
 }
 function mountFeed(container,{heading=false}={}){
- const feed=container,search=$('#am-feed-search'),category=$('#am-feed-category'),sort=$('#am-feed-sort'),count=$('#am-feed-count'),more=$('#am-load-more'),end=$('#am-feed-end'),reset=$('#am-reset-filter'),sentinel=$('#am-feed-sentinel');
+ const feed=container,search=$('#am-feed-search'),category=$('#am-feed-category'),carFilter=$('#am-feed-car'),sort=$('#am-feed-sort'),count=$('#am-feed-count'),more=$('#am-load-more'),end=$('#am-feed-end'),reset=$('#am-reset-filter'),sentinel=$('#am-feed-sentinel');
  if(!feed||!search||!category||!sort||!count||!more||!end)return;
  const l=loc();let limit=20,result=[],observer=null;
  const saved=new Set(read('am-saved-requests-v44',[]));
- for(const t of topics)category.add(new Option(t,t));
+ for(const t of topics)category.add(new Option(t,t));if(carFilter)[...new Set(cars.map(c=>c.split(' · ')[0]))].sort((a,b)=>a.localeCompare(b,'ru')).forEach(c=>carFilter.add(new Option(c,c)));
  const card=r=>{
    const card=el('article','am-request-card');card.dataset.id=r.id;
    const top=el('div','am-request-top'),av=el('span','am-initials',r.author.split(' ').map(s=>s[0]).join(''));av.setAttribute('aria-hidden','true');
    const author=el('div','am-author'),nm=el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+r.district+(r.km===null?'':' · ≈ '+distText(r.km))));
    const status=el('span','am-request-state','Ищет мастера');top.append(av,author,status);
-   const main=el('div','am-request-content'),tag=el('span','am-category',r.category),title=el('h2','');title.append(a(base+'request.html?id='+encodeURIComponent(r.id),'',r.title));main.append(tag,title,el('div','am-car',r.car),el('p','',r.description));
-   const footer=el('div','am-request-footer'),comments=a(base+'request.html?id='+encodeURIComponent(r.id)+'#comments','am-count','◯ '+r.comments+' '+plural(r.comments,'комментарий','комментария','комментариев')),offers=a(base+'request.html?id='+encodeURIComponent(r.id)+'#offers','am-count','◇ '+r.offers+' '+plural(r.offers,'предложение','предложения','предложений'));
+   const main=el('div','am-request-content'),tag=el('span','am-category',r.category),title=el('h2',''),carLabel=el('div','am-car');carLabel.append(iconGraphic('car'),el('span','',r.car));title.append(a(base+'request.html?id='+encodeURIComponent(r.id),'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');copy.append(tag,title,carLabel,el('p','',r.description));body.append(copy);const picture=mediaPhoto(r.photo,{href:base+'request.html?id='+encodeURIComponent(r.id)});if(picture)body.append(picture);main.append(body);
+   const footer=el('div','am-request-footer'),comments=a(base+'request.html?id='+encodeURIComponent(r.id)+'#comments','am-count',r.comments+' '+plural(r.comments,'комментарий','комментария','комментариев')),offers=a(base+'request.html?id='+encodeURIComponent(r.id)+'#offers','am-count',r.offers+' '+plural(r.offers,'предложение','предложения','предложений'));
    const save=el('button','am-save');save.type='button';save.setAttribute('aria-label','Сохранить заявку');save.setAttribute('aria-pressed',String(saved.has(r.id)));save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{saved.has(r.id)?saved.delete(r.id):saved.add(r.id);write('am-saved-requests-v44',[...saved]);save.setAttribute('aria-pressed',String(saved.has(r.id)))});
-   footer.append(comments,offers,save,a(base+'request.html?id='+encodeURIComponent(r.id),'am-open-request','Открыть ›'));card.append(top,main,footer);return card;
+   comments.prepend(iconGraphic('chat'));offers.prepend(iconGraphic('offer'));footer.append(comments,offers,save,a(base+'request.html?id='+encodeURIComponent(r.id),'am-open-request','Открыть ›'));card.append(top,main,footer);return card;
  };
  function plural(n,one,few,many){return n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many}
  function render(append=false){
   if(!append){feed.replaceChildren();limit=20;
    const q=search.value.trim().toLocaleLowerCase('ru');
-   result=localRows(rows,l).filter(r=>(!category.value||r.category===category.value)&&(!q||[r.title,r.description,r.car,r.district,r.category].join(' ').toLocaleLowerCase('ru').includes(q)));
+   result=localRows(rows,l).filter(r=>(!category.value||r.category===category.value)&&(!carFilter?.value||r.car.split(' · ')[0]===carFilter.value)&&(!q||[r.title,r.description,r.car,r.district,r.category].join(' ').toLocaleLowerCase('ru').includes(q)));
    result.sort((x,y)=>sort.value==='active'?y.comments-x.comments||x.minutes-y.minutes:sort.value==='near'?(x.km!==null?x.km-y.km||x.minutes-y.minutes:Number(y.nearDistrict)-Number(x.nearDistrict)||x.minutes-y.minutes):x.minutes-y.minutes);
   }
   const start=feed.children.length;for(const r of result.slice(start,limit))feed.append(card(r));
   count.textContent='Показано '+Math.min(limit,result.length)+' из '+result.length+' · '+l.city;
-  if(reset)reset.hidden=!search.value&&!category.value&&sort.value==='near';
+  if(reset)reset.hidden=!search.value&&!category.value&&!carFilter?.value&&sort.value==='near';
   $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===category.value)));
   more.hidden=limit>=result.length;
   end.textContent=result.length?(limit>=result.length?'Все заявки выбранной области показаны.':''):'Нет заявок по этим условиям. Измените район, радиус или фильтр.';
  }
  function load(){if(limit>=result.length)return;limit+=20;render(true)}
- [search,category,sort].forEach(x=>x.addEventListener(x===search?'input':'change',()=>render()));
+ [search,category,carFilter,sort].filter(Boolean).forEach(x=>x.addEventListener(x===search?'input':'change',()=>render()));
  more.addEventListener('click',load);
- reset?.addEventListener('click',()=>{search.value='';category.value='';sort.value='near';render()});
+ reset?.addEventListener('click',()=>{search.value='';category.value='';if(carFilter)carFilter.value='';sort.value='near';render()});
  const pick=t=>{category.value=t;render();$('#am-feed-count')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
  if(home){
+  mountEngine();const layout=$('.am-desktop-home .layout');if(layout)layout.append(nearbyMasters(l));
   const rail=$('.am-desktop-rail');if(rail){const section=el('section','am-rail-topics'),h=el('h2','','Популярные темы'),items=el('div','am-topic-list');section.append(h,items);topicButtons(items,pick);const moreRail=$('.am-rail-more',rail);rail.insertBefore(section,moreRail||null)}
   $$('[data-am-topics]').forEach(x=>topicButtons(x,pick));
   const sf=$('#search-form'),sd=$('#search-dialog'),sq=$('#search');
@@ -225,7 +255,7 @@ function mountLocationPage(){
   const ok=write('am-location-v44',v);
   if(!ok){status.textContent='Браузер не разрешил сохранить настройки. Попробуйте снова.';return}
   const ret=new URLSearchParams(location.search).get('return');
-  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'preview-v3/?v=44';
+  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'preview-v3/?v=45';
  },{button:'Применить к ленте'});
  panel?.replaceWith(picker.box);
 }
@@ -255,7 +285,8 @@ function mountCatalog(){
     const card=el('article','am-catalog-card'),badge=el('span','am-category',p.category),h=el('h2','',''),link=p.type==='СТО'?'sto.html':'mechanic.html';
     const work=tasks.find(t=>t[0]===p.category);
     h.append(a(isServices?'service.html?pid='+p.id:link+'?pid='+p.id,'',isServices?work[1]:p.name));
-    card.append(badge,h,el('p','am-catalog-info',p.name+' · '+p.type+' · '+p.district+(p.km===null?'':' · ≈ '+distText(p.km))),el('p','am-picker-note',isServices?'Стоимость после уточнения объёма работ.':'★ '+p.rating+' · '+p.count+' отзывов (демо)'));
+    const photo=mediaPhoto({file:taskPhotos[p.category]||'feed-workshop.webp',caption:isServices?'Иллюстрация работ':'Иллюстрация специализации'});if(photo)card.append(photo);
+    card.append(badge,h,el('p','am-catalog-info',p.name+' · '+p.type+' · '+p.district+(p.km===null?'':' · ≈ '+distText(p.km))),starRating(p));if(isServices)card.append(el('p','am-picker-note','Стоимость после уточнения объёма работ.'));
     card.append(a(isServices?'service.html?pid='+p.id:link+'?pid='+p.id,'am-open-request','Подробнее ›'));list.append(card);
   });
  }
@@ -268,10 +299,10 @@ function mountRequestDetail(id){
  const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=r.title;
  document.title=r.title+' — АвтоМастер';
  const head=el('div','page-title');head.append(el('h1','',r.title),el('p','',r.car+' · '+r.city+' · '+r.district));
- const details=el('section','panel am-detail'),status=el('span','am-request-state','Ищет мастера'),desc=el('p','',r.description),author=el('p','am-picker-note',r.author+' · '+formatTime(r.minutes)+' · Демо-заявка');details.append(status,author,desc,a('offer.html','am-new-request','Предложить условия'));
+ const details=el('section','panel am-detail'),status=el('span','am-request-state','Ищет мастера'),desc=el('p','',r.description),author=el('p','am-picker-note',r.author+' · '+formatTime(r.minutes)+' · Демо-заявка');details.append(status,author,desc);const picture=mediaPhoto(r.photo,{detail:true});if(picture)details.append(picture);details.append(a('offer.html','am-new-request','Предложить условия'));
  const offers=el('section','panel am-detail');offers.id='offers';offers.append(el('h2','','Предложения исполнителей'),el('p','am-picker-note',r.offers+' предложений · демонстрационные данные'));
  if(!r.offers)offers.append(el('p','','Предложений пока нет.'));
- else for(let i=0;i<r.offers;i++){const p=providers.filter(p=>p.city===r.city)[i];const line=el('div','am-detail-line');line.append(el('b','',p.name),el('span','','Условия уточняются'),a('estimate.html','am-open-request','Пример сметы ›'));offers.append(line)}
+ else for(let i=0;i<r.offers;i++){const p=providers.filter(p=>p.city===r.city)[i];const line=el('div','am-detail-line');line.append(el('b','',p.name),starRating(p),el('span','','Условия уточняются'),a('estimate.html','am-open-request','Пример сметы ›'));offers.append(line)}
  const comments=el('section','panel am-detail');comments.id='comments';comments.append(el('h2','','Публичное обсуждение'),el('p','am-picker-note',r.comments+' комментариев · демо'));
  const samples=['Уточните, пожалуйста, когда удобно приехать.','Нужно посмотреть автомобиль, прежде чем оценивать работы.','Какие запчасти уже куплены?','Можно начать с проверки причины и затем согласовать смету.'];
  if(!r.comments)comments.append(el('p','','Комментариев пока нет.'));
@@ -292,16 +323,63 @@ function buildOrders(){
  const main=$('main');if(!main)return;const title=$('.page-title',main),footer=$('.foot',main);
  if(title)$('p',title).textContent='Открытые заявки в выбранном городе · демонстрационные данные';
  for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
- const controls=el('div','am-feed-controls'),search=el('input'),category=el('select'),sort=el('select');search.id='am-feed-search';search.type='search';search.placeholder='Поиск по авто, работе или району';search.setAttribute('aria-label','Поиск по заявкам');category.id='am-feed-category';category.setAttribute('aria-label','Категория');category.add(new Option('Все работы',''));sort.id='am-feed-sort';sort.setAttribute('aria-label','Порядок заявок');[['near','Сначала ближе'],['new','Сначала новые'],['active','Активные обсуждения']].forEach(([v,t])=>sort.add(new Option(t,v)));controls.append(search,category,sort);
+ const controls=el('div','am-feed-controls'),search=el('input'),category=el('select'),car=el('select'),sort=el('select');car.id='am-feed-car';car.setAttribute('aria-label','Автомобиль');car.add(new Option('Все автомобили',''));search.id='am-feed-search';search.type='search';search.placeholder='Поиск по авто, работе или району';search.setAttribute('aria-label','Поиск по заявкам');category.id='am-feed-category';category.setAttribute('aria-label','Категория');category.add(new Option('Все работы',''));sort.id='am-feed-sort';sort.setAttribute('aria-label','Порядок заявок');[['near','Сначала ближе'],['new','Сначала новые'],['active','Активные обсуждения']].forEach(([v,t])=>sort.add(new Option(t,v)));controls.append(search,car,category,sort);
  const meta=el('div','am-feed-meta'),count=el('span');count.id='am-feed-count';count.setAttribute('aria-live','polite');meta.append(count);
  const feed=el('div','am-request-feed');feed.id='am-request-feed';
  const more=el('div','am-feed-more'),button=el('button','am-more','Показать ещё 20'),end=el('p'),sent=el('div');button.id='am-load-more';button.type='button';end.id='am-feed-end';sent.id='am-feed-sentinel';more.append(button,end,sent);
  for(const x of [a(regionURL(),'am-catalog-location','⌖ '+labelOf(loc())+' · Изменить ›'),controls,meta,feed,more])main.insertBefore(x,footer||null);
  mountFeed(feed);
 }
+
+// Optional local photo uploads. The prototype never submits files to a server.
+const draftKey='am-photo-draft-v45';
+function draftRead(){try{return JSON.parse(sessionStorage.getItem(draftKey))}catch{return null}}
+function draftWrite(v){try{sessionStorage.setItem(draftKey,JSON.stringify(v));return true}catch{return false}}
+function preparePhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file.type.startsWith('image/')||file.size>12*1024*1024){reject(new Error('type/size'));return}
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{try{const max=1100,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#242120';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.76);if(!data.startsWith('data:image/jpeg'))throw Error('encoding');resolve({url:data,caption:'Фото пользователя'})}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('decode'))};img.src=url;
+ });
+}
+function mountPhotoUpload(){
+ const main=$('main'),input=main&&$('input[type=file]',main);if(!input)return;
+ const label=input.closest('label'),panel=input.closest('.panel'),action=panel&&$('a.btn:last-child',panel);if(!label||!action)return;
+ const box=el('div','am-upload-preview'),grid=el('div','am-upload-grid'),status=el('p','am-upload-status'),clear=el('button','am-text-button','Очистить фото');clear.type='button';
+ status.setAttribute('role','status');box.append(grid,status,clear);label.after(box);
+ const previous=draftRead();let photos=previous?.form===page&&Array.isArray(previous.photos)?previous.photos:[],busy=false,generation=0;
+ function render(){clear.hidden=!photos.length;grid.replaceChildren();photos.forEach(p=>{const f=mediaPhoto(p);if(f)grid.append(f)});status.textContent=photos.length?photos.length+' фото · сохраняются только в вашем браузере.':'До 4 фото. Они появятся в предпросмотре заявки.'}
+ if(previous?.form===page){const t=$('input[type=text]',panel),d=$('textarea',panel);if(t&&previous.title)t.value=previous.title;if(d&&previous.desc)d.value=previous.desc}
+ render();
+ clear.addEventListener('click',()=>{generation++;busy=false;photos=[];input.value='';try{sessionStorage.removeItem(draftKey)}catch{}render()});
+ input.addEventListener('change',async()=>{const seq=++generation;busy=true;status.textContent='Подготавливаем изображения…';const selected=[...input.files].slice(0,4);const items=await Promise.allSettled(selected.map(preparePhoto));if(seq!==generation)return;photos=items.filter(x=>x.status==='fulfilled').map(x=>x.value);busy=false;render();if(items.some(x=>x.status==='rejected'))status.textContent+=' Некоторые файлы не удалось открыть.';if(input.files.length>4)status.textContent+=' Показаны первые четыре.';
+  // Clear the old draft if a new selection has replaced it.
+  if(!photos.length)try{sessionStorage.removeItem(draftKey)}catch{}
+ });
+ action.addEventListener('click',e=>{
+  if(busy){e.preventDefault();status.textContent='Подождите, изображения ещё подготавливаются.';return}
+  if(!photos.length)return;
+  const title=$('input[type=text]',panel)?.value||'Моя заявка',desc=$('textarea',panel)?.value||'',vehicle=$('select',panel)?.value||'';
+  const p={form:page,title,desc,vehicle,photos,location:normalize(read('am-location-form-v44-'+(page==='create-service'?'draft-service':'draft-request'),loc()))};
+  if(!draftWrite(p)){e.preventDefault();status.textContent='Браузер не смог сохранить фотографии. Уменьшите их количество.';return}
+  const href=action.getAttribute('href').split('?')[0];location.href=href+'?photoDraft=1';e.preventDefault();
+ });
+}
+function mountPhotoDraft(){
+ const draft=draftRead();if(!draft||!Array.isArray(draft.photos)||!['create-known','create-question','create-service'].includes(draft.form))return;
+ const main=$('main'),foot=$('.foot',main);if(!main)return;
+ for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.foot'))child.remove();
+ const title=el('div','page-title');title.append(el('h1','',draft.title),el('p','',draft.vehicle+' · '+labelOf(normalize(draft.location))));
+ const body=el('section','panel am-detail');body.append(el('span','am-category','Предпросмотр · не опубликовано'),el('p','',draft.desc));
+ const gallery=el('div','am-draft-gallery');draft.photos.slice(0,4).forEach(p=>{if(typeof p.url==='string'&&p.url.startsWith('data:image/jpeg;base64,')){const f=mediaPhoto(p,{detail:true});if(f)gallery.append(f)}});
+ body.append(gallery,el('p','am-picker-note','Файлы находятся только в браузере. Реальная публикация и отправка ещё не подключены.'),a(draft.form+'.html','am-new-request','Вернуться к редактированию'));
+ main.insertBefore(title,foot||null);main.insertBefore(body,foot||null);
+}
 if(home)mountFeed($('#am-request-feed'));
 if(page==='region')mountLocationPage();
 if(['settings','mechanic-join','create-known','create-question','create-service'].includes(page))attachLocationToForm();
+if(['create-known','create-question','create-service'].includes(page))mountPhotoUpload();
 if(['services','mechanics'].includes(page))mountCatalog();
 if(page==='orders')buildOrders();
 if(page==='saved'){
@@ -316,5 +394,6 @@ if(page==='saved'){
 }
 const params=new URLSearchParams(location.search);
 if(page==='request'&&params.has('id'))mountRequestDetail(params.get('id'));
+if(['request','diagnostic','service'].includes(page)&&params.has('photoDraft'))mountPhotoDraft();
 if(['mechanic','sto','service'].includes(page)&&params.has('pid'))mountProviderDetail(params.get('pid'));
 })();
