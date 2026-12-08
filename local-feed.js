@@ -71,7 +71,7 @@ const sameCity=(x,y)=>x.trim().toLocaleLowerCase('ru')===y.trim().toLocaleLowerC
 function localRows(list,l){const p=getOrigin(l);return list.filter(r=>sameCity(r.city,l.city)).map(r=>({...r,km:p?distance(p,r):null,nearDistrict:!!l.district&&sameCity(r.district,l.district)})).filter(r=>!p||!l.radius||r.km<=l.radius)}
 function formatTime(n){return n<60?n+' мин назад':Math.floor(n/60)+' ч назад'}
 function distText(k){return k===null?'':k<1?'менее 1 км':Math.round(k)+' км'}
-function regionURL(){return base+'region.html'+(home?'':'?return='+encodeURIComponent(page+'.html'))}
+function regionURL(){return base+'region.html'+(home||page==='region'?'':'?return='+encodeURIComponent(page+'.html'))}
 function syncHeader(){
  const l=loc(),old=$('.head-actions .region');
  if(old){const link=a(regionURL(),'am-header-region',labelOf(l));link.setAttribute('aria-label','Выбрать местоположение: '+labelOf(l));old.replaceWith(link)}
@@ -225,7 +225,7 @@ function mountLocationPage(){
   const ok=write('am-location-v44',v);
   if(!ok){status.textContent='Браузер не разрешил сохранить настройки. Попробуйте снова.';return}
   const ret=new URLSearchParams(location.search).get('return');
-  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'index.html';
+  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'preview-v3/?v=44';
  },{button:'Применить к ленте'});
  panel?.replaceWith(picker.box);
 }
