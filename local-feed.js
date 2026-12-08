@@ -1,0 +1,320 @@
+/* AutoMaster V4.4 — location-first demo. Real users, orders and geocoding require a backend.
+   Set a domain-restricted Yandex JavaScript API 2.1 browser key below to enable Yandex.
+   Until then, the preview uses small, on-demand OpenStreetMap raster maps. */
+(() => {
+'use strict';
+const YANDEX_MAP_KEY = '';
+const cities = {
+ 'Москва': {center:[55.7558,37.6176], districts:{'Тушино':[55.849,37.439],'Митино':[55.846,37.366],'Строгино':[55.805,37.401],'Щукино':[55.809,37.466],'Хорошёво-Мнёвники':[55.778,37.474],'Ховрино':[55.867,37.489],'Сокол':[55.805,37.514],'Крылатское':[55.756,37.408],'Сокольники':[55.794,37.674],'Люблино':[55.674,37.763],'Ясенево':[55.606,37.537],'Центр':[55.752,37.618]}},
+ 'Санкт-Петербург': {center:[59.9343,30.3351],districts:{'Приморский':[59.998,30.224],'Выборгский':[60.044,30.346],'Калининский':[60.014,30.391],'Невский':[59.873,30.463],'Красносельский':[59.844,30.158],'Московский':[59.861,30.321],'Фрунзенский':[59.863,30.410],'Центральный':[59.932,30.353]}},
+ 'Казань': {center:[55.796,49.106],districts:{'Авиастроительный':[55.862,49.09],'Кировский':[55.811,49.033],'Московский':[55.832,49.067],'Ново-Савиновский':[55.824,49.139],'Вахитовский':[55.784,49.127],'Советский':[55.789,49.203],'Приволжский':[55.735,49.159]}},
+ 'Екатеринбург': {center:[56.838,60.605],districts:{'Верх-Исетский':[56.840,60.531],'Железнодорожный':[56.875,60.567],'Кировский':[56.851,60.665],'Ленинский':[56.817,60.576],'Октябрьский':[56.808,60.666],'Орджоникидзевский':[56.909,60.615],'Чкаловский':[56.780,60.611]}},
+ 'Тула': {center:[54.193,37.617],districts:{'Центральный':[54.182,37.62],'Зареченский':[54.218,37.59],'Привокзальный':[54.175,37.55],'Пролетарский':[54.211,37.685],'Советский':[54.193,37.583]}}
+};
+const topics=['Подвеска','Двигатель','Электрика','ТО','Трансмиссия','Тормоза','Кузов','Диагностика'];
+const tasks=[
+ ['Подвеска','Стук спереди на неровностях','На мелких ямах слышен глухой стук. Хочу проверить подвеску и понять, что нужно менять.'],
+ ['ТО','Замена масла и фильтров','Масло и фильтры уже куплены. Нужна аккуратная замена, желательно в ближайшие дни.'],
+ ['Двигатель','Плавают обороты на прогретом моторе','На холодную всё нормально, после прогрева обороты скачут. Нужна диагностика причины.'],
+ ['Тормоза','Замена передних колодок','Колодки есть. Хотелось бы уточнить стоимость работы и состояние дисков.'],
+ ['Трансмиссия','Замена сцепления','Нужно заменить комплект сцепления. Интересуют сроки и предварительная стоимость работ.'],
+ ['Электрика','Не работает стеклоподъёмник','Кнопка реагирует не всегда, стекло перестало подниматься. Нужен автоэлектрик.'],
+ ['Диагностика','Горит Check Engine','Лампа появилась недавно, машину не трясёт. Нужны чтение ошибок и проверка причины.'],
+ ['Кузов','Убрать небольшую вмятину','Небольшая вмятина на двери без повреждения краски. Ищу мастера по беспокрасочному ремонту.'],
+ ['Подвеска','Гул в районе переднего колеса','На скорости появляется гул, при поворотах меняется. Нужен осмотр ходовой.'],
+ ['ТО','Плановое обслуживание перед поездкой','Хочу проверить жидкости, ремни и фильтры, чтобы спокойно уехать в дальнюю поездку.'],
+ ['Электрика','Аккумулятор разряжается за ночь','После стоянки стартер плохо крутит. Требуется поиск утечки тока.'],
+ ['Двигатель','Подтекает масло','Обнаружил следы масла после стоянки. Нужно найти место течи и оценить ремонт.'],
+ ['Тормоза','Вибрация при торможении','На высокой скорости при торможении чувствуется биение. Нужна проверка тормозной системы.'],
+ ['Трансмиссия','Рывки при переключении передач','При переключении замечаю толчки. Ищу специалиста для диагностики коробки.'],
+ ['Диагностика','Проверка автомобиля перед покупкой','Нужен осмотр машины с проверкой основных узлов и состояния кузова.'],
+ ['Кузов','Восстановить крепление бампера','Отошёл угол бампера, целый ли крепёж — не знаю. Хочу аккуратно восстановить.'],
+ ['Подвеска','Замена стоек стабилизатора','Запчасти подобраны, нужна работа и проверка остальных элементов подвески.'],
+ ['Электрика','Не работает один из дворников','Дворники иногда останавливаются. Нужен поиск неисправности переключателя или привода.'],
+ ['ТО','Замена охлаждающей жидкости','Нужно слить старую жидкость, промыть систему при необходимости и залить новую.'],
+ ['Двигатель','Неустойчивый запуск утром','На холодную иногда заводится со второй попытки. Хочу разобраться в причине.'],
+ ['Трансмиссия','Щелчки при повороте руля на ходу','Подозреваю наружный ШРУС, нужна диагностика и предварительный расчёт.'],
+ ['Тормоза','Проверка ручника','Стояночный тормоз стал слабо держать. Нужна проверка и регулировка.'],
+ ['Диагностика','Запах в салоне после прогрева','Появился необычный запах. Хотелось бы проверить, нет ли течи или неисправности.'],
+ ['Электрика','Не включается обогрев заднего стекла','Кнопка горит, но стекло не оттаивает. Нужна проверка цепи.']
+];
+const cars=['LADA Largus · 2019','Ford Focus III · 2013','LADA Vesta · 2019','Kia Rio · 2020','Hyundai Solaris · 2018','Renault Logan · 2016','Volkswagen Polo · 2019','BMW 3 · 2015','Toyota Corolla · 2017','Haval Jolion · 2022','Geely Coolray · 2023','LADA Granta · 2021','Skoda Rapid · 2018','Nissan Qashqai · 2016'];
+const names=['Алексей П.','Дмитрий К.','Илья М.','Марина С.','Андрей В.','Олег Н.','Анна Р.','Сергей Т.','Павел Д.','Виктор А.','Елена М.','Роман Л.','Максим В.','Ирина К.'];
+const rows=Object.entries(cities).flatMap(([city,{districts}],ci)=>{
+ const ds=Object.entries(districts);
+ return Array.from({length:48},(_,i)=>{
+ const t=tasks[(i+ci*5)%tasks.length],d=ds[(i*5+Math.floor(i/ds.length))%ds.length],car=cars[(i*3+ci)%cars.length];
+ return {id:'r'+ci+'-'+i,city,district:d[0],lat:d[1][0]+((i%5)-2)*.0015,lon:d[1][1]+((i%7)-3)*.0014,category:t[0],title:t[1],description:t[2],car,author:names[(i+ci*3)%names.length],minutes:12+i*29+(ci*3),comments:(i*7+3)%19,offers:(i*3)%7};
+ });
+});
+const defaultLocation={city:'Москва',district:'',street:'',lat:null,lon:null,radius:0,precision:'city'};
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+const normalize=v=>{
+ const city=String(v?.city||'').trim()||'Москва',district=String(v?.district||'').trim(),street=String(v?.street||'').trim(),lat=v?.lat,lon=v?.lon;
+ const p=Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
+ const radius=[0,5,10,30,50].includes(Number(v?.radius))?Number(v.radius):0;
+ return {city,district,street,lat:p?lat:null,lon:p?lon:null,radius,precision:p?(v.precision==='district'?'district':'point'):'city'};
+};
+const loc=()=>normalize(read('am-location-v44',defaultLocation));
+const role=()=>{try{return sessionStorage.getItem('am-demo-role')||'client'}catch{return 'client'}};
+const home=location.pathname.endsWith('/preview-v3/')||location.pathname.endsWith('/preview-v3/index.html')||location.pathname.endsWith('/preview-v3');
+const page=home?'home':location.pathname.split('/').pop().replace(/\.html$/,'');
+const base=home?'../':'';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,cls,content)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(content!==undefined)a.textContent=content;return a};
+const a=(href,cls,content)=>{const x=el('a',cls,content);x.href=href;return x};
+const labelOf=l=>l.city+(l.district?' · '+l.district:'')+(l.precision==='point'&&!l.district?' · точка на карте':'');
+const distance=(p,q)=>{const rad=n=>n*Math.PI/180;const dlat=rad(q.lat-p.lat),dlon=rad(q.lon-p.lon);const x=Math.sin(dlat/2)**2+Math.cos(rad(p.lat))*Math.cos(rad(q.lat))*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+const getOrigin=l=>l.lat!==null?l:null;
+const sameCity=(x,y)=>x.trim().toLocaleLowerCase('ru')===y.trim().toLocaleLowerCase('ru');
+function localRows(list,l){const p=getOrigin(l);return list.filter(r=>sameCity(r.city,l.city)).map(r=>({...r,km:p?distance(p,r):null,nearDistrict:!!l.district&&sameCity(r.district,l.district)})).filter(r=>!p||!l.radius||r.km<=l.radius)}
+function formatTime(n){return n<60?n+' мин назад':Math.floor(n/60)+' ч назад'}
+function distText(k){return k===null?'':k<1?'менее 1 км':Math.round(k)+' км'}
+function regionURL(){return base+'region.html'+(home?'':'?return='+encodeURIComponent(page+'.html'))}
+function syncHeader(){
+ const l=loc(),old=$('.head-actions .region');
+ if(old){const link=a(regionURL(),'am-header-region',labelOf(l));link.setAttribute('aria-label','Выбрать местоположение: '+labelOf(l));old.replaceWith(link)}
+ const ml=$('.am-mobile-head a[aria-label="Выбрать регион"]');if(ml){ml.href=regionURL();ml.setAttribute('aria-label','Выбрать местоположение: '+labelOf(l))}
+ $$('[data-am-location]').forEach(x=>x.textContent=labelOf(l));
+ $$('[data-am-radius]').forEach(x=>x.textContent=l.radius&&l.lat!==null?'До '+l.radius+' км':'Весь город');
+ $$('.am-location-link').forEach(x=>x.href=regionURL());
+}
+syncHeader();
+function topicButtons(target,callback){
+ topics.forEach(t=>{const b=el('button','am-topic', '# '+t);b.type='button';b.dataset.topic=t;b.addEventListener('click',()=>callback(t));target.append(b)});
+}
+function mountFeed(container,{heading=false}={}){
+ const feed=container,search=$('#am-feed-search'),category=$('#am-feed-category'),sort=$('#am-feed-sort'),count=$('#am-feed-count'),more=$('#am-load-more'),end=$('#am-feed-end'),reset=$('#am-reset-filter'),sentinel=$('#am-feed-sentinel');
+ if(!feed||!search||!category||!sort||!count||!more||!end)return;
+ const l=loc();let limit=20,result=[],observer=null;
+ const saved=new Set(read('am-saved-requests-v44',[]));
+ for(const t of topics)category.add(new Option(t,t));
+ const card=r=>{
+   const card=el('article','am-request-card');card.dataset.id=r.id;
+   const top=el('div','am-request-top'),av=el('span','am-initials',r.author.split(' ').map(s=>s[0]).join(''));av.setAttribute('aria-hidden','true');
+   const author=el('div','am-author'),nm=el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+r.district+(r.km===null?'':' · ≈ '+distText(r.km))));
+   const status=el('span','am-request-state','Ищет мастера');top.append(av,author,status);
+   const main=el('div','am-request-content'),tag=el('span','am-category',r.category),title=el('h2','');title.append(a(base+'request.html?id='+encodeURIComponent(r.id),'',r.title));main.append(tag,title,el('div','am-car',r.car),el('p','',r.description));
+   const footer=el('div','am-request-footer'),comments=a(base+'request.html?id='+encodeURIComponent(r.id)+'#comments','am-count','◯ '+r.comments+' '+plural(r.comments,'комментарий','комментария','комментариев')),offers=a(base+'request.html?id='+encodeURIComponent(r.id)+'#offers','am-count','◇ '+r.offers+' '+plural(r.offers,'предложение','предложения','предложений'));
+   const save=el('button','am-save');save.type='button';save.setAttribute('aria-label','Сохранить заявку');save.setAttribute('aria-pressed',String(saved.has(r.id)));save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{saved.has(r.id)?saved.delete(r.id):saved.add(r.id);write('am-saved-requests-v44',[...saved]);save.setAttribute('aria-pressed',String(saved.has(r.id)))});
+   footer.append(comments,offers,save,a(base+'request.html?id='+encodeURIComponent(r.id),'am-open-request','Открыть ›'));card.append(top,main,footer);return card;
+ };
+ function plural(n,one,few,many){return n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many}
+ function render(append=false){
+  if(!append){feed.replaceChildren();limit=20;
+   const q=search.value.trim().toLocaleLowerCase('ru');
+   result=localRows(rows,l).filter(r=>(!category.value||r.category===category.value)&&(!q||[r.title,r.description,r.car,r.district,r.category].join(' ').toLocaleLowerCase('ru').includes(q)));
+   result.sort((x,y)=>sort.value==='active'?y.comments-x.comments||x.minutes-y.minutes:sort.value==='near'?(x.km!==null?x.km-y.km||x.minutes-y.minutes:Number(y.nearDistrict)-Number(x.nearDistrict)||x.minutes-y.minutes):x.minutes-y.minutes);
+  }
+  const start=feed.children.length;for(const r of result.slice(start,limit))feed.append(card(r));
+  count.textContent='Показано '+Math.min(limit,result.length)+' из '+result.length+' · '+l.city;
+  if(reset)reset.hidden=!search.value&&!category.value&&sort.value==='near';
+  $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===category.value)));
+  more.hidden=limit>=result.length;
+  end.textContent=result.length?(limit>=result.length?'Все заявки выбранной области показаны.':''):'Нет заявок по этим условиям. Измените район, радиус или фильтр.';
+ }
+ function load(){if(limit>=result.length)return;limit+=20;render(true)}
+ [search,category,sort].forEach(x=>x.addEventListener(x===search?'input':'change',()=>render()));
+ more.addEventListener('click',load);
+ reset?.addEventListener('click',()=>{search.value='';category.value='';sort.value='near';render()});
+ const pick=t=>{category.value=t;render();$('#am-feed-count')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ if(home){
+  const rail=$('.am-desktop-rail');if(rail){const section=el('section','am-rail-topics'),h=el('h2','','Популярные темы'),items=el('div','am-topic-list');section.append(h,items);topicButtons(items,pick);const moreRail=$('.am-rail-more',rail);rail.insertBefore(section,moreRail||null)}
+  $$('[data-am-topics]').forEach(x=>topicButtons(x,pick));
+  const sf=$('#search-form'),sd=$('#search-dialog'),sq=$('#search');
+  if(sf&&sq){sf.addEventListener('submit',e=>{e.preventDefault();search.value=sq.value;render();sd.close();search.focus()});$('.close',sd)?.addEventListener('click',()=>sd.close())}
+  const menu=$('#menu-dialog');$('.close',menu||document)?.addEventListener('click',()=>menu?.close());$$('[data-dialog]').forEach(b=>{b.addEventListener('click',()=>document.getElementById(b.dataset.dialog)?.showModal())});
+ }
+ render();
+ // Load another 20 only when the user reaches the end, not on initial render.
+ if(sentinel&&'IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&window.scrollY>100&&!more.hidden)load()},{rootMargin:'0px 0px 180px 0px'});observer.observe(sentinel)}
+}
+/* Explicit, local-only location selection. City/district are public scope; exact
+   coordinates and street are not rendered on private-client request cards. */
+function makePicker(initial,onSave,{compact=false,title='Местоположение',button='Сохранить местоположение'}={}){
+ const box=el('section','am-location-picker'),heading=el('h2','',title);
+ const intro=el('p','am-picker-note','Укажите точку на карте или город и район вручную. Улица необязательна.');
+ box.append(heading,intro);
+ const grid=el('div','am-picker-grid');
+ function field(caption,node){const l=el('label');l.append(el('span','',caption),node);grid.append(l);return node}
+ const city=field('Город',el('input')),district=field('Район',el('input')),street=field('Улица (необязательно)',el('input')),radius=field('Радиус поиска',el('select'));
+ const num=Math.random().toString(36).slice(2,8),cityList=el('datalist'),districtList=el('datalist');cityList.id='am-city-'+num;districtList.id='am-district-'+num;city.setAttribute('list',cityList.id);district.setAttribute('list',districtList.id);city.placeholder='Например, Москва';district.placeholder='Выберите или введите район';street.placeholder='Название улицы';
+ Object.keys(cities).forEach(n=>cityList.append(new Option(n,n)));
+ [[0,'Весь город'],[5,'До 5 км'],[10,'До 10 км'],[30,'До 30 км'],[50,'До 50 км']].forEach(([v,t])=>radius.add(new Option(t,v)));
+ box.append(grid,cityList,districtList);
+ const mapTools=el('div','am-map-tools'),open=el('button','am-outline','Выбрать точку на карте'),clear=el('button','am-text-button','Сбросить точку'),yandex=a('https://yandex.ru/maps/','am-external','Открыть Яндекс Карты ↗');
+ open.type=clear.type='button';yandex.target='_blank';yandex.rel='noopener noreferrer';mapTools.append(open,clear,yandex);box.append(mapTools);
+ const mapPanel=el('div','am-map-panel');mapPanel.hidden=true;box.append(mapPanel);
+ const point=el('p','am-picker-note'),status=el('p','am-picker-status');status.setAttribute('role','status');
+ const submit=el('button','am-picker-save',button);submit.type='button';box.append(point,el('p','am-picker-note','Для автовладельцев в публичных заявках отображаются только город и район, без точного адреса.'),submit,status);
+ let selected=normalize(initial),pointManually=selected.precision==='point',map=null;
+ city.value=selected.city;district.value=selected.district;street.value=selected.street;radius.value=String(selected.radius);
+ function updateDistricts(){districtList.replaceChildren();Object.keys(cities[city.value.trim()]?.districts||{}).forEach(n=>districtList.append(new Option(n,n)))}
+ function refresh(){
+  const c=city.value.trim(),d=district.value.trim(),key=Object.keys(cities).find(k=>sameCity(k,c)),ds=cities[key]?.districts||{},dk=Object.keys(ds).find(k=>sameCity(k,d)),p=ds[dk];
+  if(!pointManually){selected.lat=p?p[0]:null;selected.lon=p?p[1]:null;selected.precision=p?'district':'city'}
+  selected.city=c;selected.district=d;selected.street=street.value.trim();selected.radius=Number(radius.value);
+  const known=selected.lat!==null;
+  point.textContent=pointManually?'Выбрана точка: '+selected.lat.toFixed(5)+', '+selected.lon.toFixed(5):known?'Расстояния считаются примерно от центра района.':'Точка не выбрана. Покажем заявки только выбранного города.';
+  clear.hidden=!pointManually;radius.disabled=!known;if(!known){radius.value='0';selected.radius=0}
+  const query=known?selected.lat.toFixed(5)+','+selected.lon.toFixed(5):[c,d,street.value.trim()].filter(Boolean).join(', ');
+  yandex.href='https://yandex.ru/maps/?text='+encodeURIComponent(query);
+  if(map&&map.setPoint)map.setPoint(pointManually?[selected.lat,selected.lon]:null);
+ }
+ function choose(p){const ds=cities[city.value.trim()]?.districts||{},d=ds[district.value.trim()];if(d&&distance({lat:p[0],lon:p[1]},{lat:d[0],lon:d[1]})>3)district.value='';pointManually=true;selected.lat=p[0];selected.lon=p[1];selected.precision='point';refresh();status.textContent='Точка выбрана. Нажмите «'+button+'».'}
+ function center(){return selected.lat!==null?[selected.lat,selected.lon]:cities[city.value.trim()]?.center||null}
+ city.addEventListener('input',()=>{pointManually=false;district.value='';street.value='';updateDistricts();refresh();if(map&&center())map.setCenter(center())});
+ district.addEventListener('input',()=>{pointManually=false;refresh();if(map&&center())map.setCenter(center())});
+ street.addEventListener('input',refresh);radius.addEventListener('change',refresh);
+ clear.addEventListener('click',()=>{pointManually=false;refresh();status.textContent='Точная точка сброшена.'});
+ open.addEventListener('click',async()=>{
+   if(!mapPanel.hidden){mapPanel.hidden=true;open.textContent='Выбрать точку на карте';return}
+   const c=center();if(!c){status.textContent='Введите известный город или укажите район вручную. Для других городов можно открыть Яндекс Карты.';return}
+   mapPanel.hidden=false;open.textContent='Скрыть карту';
+   if(!map){
+     mapPanel.replaceChildren(el('p','am-picker-note','Загрузка карты…'));
+     try {map=YANDEX_MAP_KEY?await makeYandexMap(mapPanel,c,choose):makeOSMMap(mapPanel,c,choose)}
+     catch {mapPanel.replaceChildren();map=makeOSMMap(mapPanel,c,choose)}
+   }
+   map.setCenter(c);map.setPoint(pointManually?[selected.lat,selected.lon]:null);
+ });
+ submit.addEventListener('click',()=>{
+   refresh();if(!selected.city){status.textContent='Укажите город.';city.focus();return}
+   const v=normalize(selected);onSave(v,status);
+ });
+ updateDistricts();refresh();if(compact)box.classList.add('am-picker-compact');
+ return {box,value:()=>{refresh();return normalize(selected)}};
+}
+let yandexPromise;
+async function makeYandexMap(host,center,choose){
+ if(!yandexPromise)yandexPromise=new Promise((resolve,reject)=>{
+  const t=document.createElement('script');t.src='https://api-maps.yandex.ru/2.1/?apikey='+encodeURIComponent(YANDEX_MAP_KEY)+'&lang=ru_RU';t.onload=()=>window.ymaps?window.ymaps.ready(resolve):reject();t.onerror=reject;document.head.append(t);setTimeout(reject,12000);
+ });
+ await yandexPromise;
+ host.replaceChildren();const container=el('div','am-real-map');host.append(container);
+ const map=new ymaps.Map(container,{center,zoom:12,controls:['zoomControl','searchControl']});let pin=null;
+ map.events.add('click',e=>choose(e.get('coords')));
+ return {setCenter:p=>{map.setCenter(p);map.container.fitToViewport()},setPoint:p=>{if(pin)map.geoObjects.remove(pin);pin=p?new ymaps.Placemark(p):null;if(pin)map.geoObjects.add(pin)}};
+}
+function makeOSMMap(host,initial,choose){
+ host.replaceChildren();const hint=el('p','am-picker-note','Нажмите на нужное место. Для перемещения используйте стрелки и масштаб. Карта OpenStreetMap — временная демо-карта.');
+ const map=el('div','am-real-map am-osm-map'),layer=el('div','am-tile-layer'),marker=el('div','am-map-marker','●'),attribution=a('https://www.openstreetmap.org/copyright','am-map-credit','© OpenStreetMap contributors');attribution.target='_blank';attribution.rel='noopener noreferrer';
+ map.setAttribute('role','img');map.setAttribute('aria-label','Интерактивная карта, выбор точки также доступен через город и район');marker.hidden=true;map.append(layer,marker,attribution);
+ const tools=el('div','am-map-controls');host.append(hint,map,tools);
+ let center=initial.slice(),z=12,selected=null,frame={x:0,y:0,w:0,h:0},failed=0,loaded=0;
+ const project=([lat,lon])=>{const scale=256*2**z,phi=Math.max(-85,Math.min(85,lat))*Math.PI/180;return [(lon+180)/360*scale,(1-Math.log(Math.tan(phi)+1/Math.cos(phi))/Math.PI)/2*scale]};
+ const unproject=([x,y])=>{const s=256*2**z;return [Math.atan(Math.sinh(Math.PI*(1-2*y/s)))*180/Math.PI,x/s*360-180]};
+ function mark(){if(!selected){marker.hidden=true;return}const [x,y]=project(selected);const xx=x-frame.x,yy=y-frame.y;marker.hidden=xx<0||yy<0||xx>frame.w||yy>frame.h;marker.style.left=xx+'px';marker.style.top=yy+'px'}
+ function draw(){
+  if(host.hidden||!map.clientWidth)return;const w=map.clientWidth,h=map.clientHeight,[cx,cy]=project(center),x=cx-w/2,y=cy-h/2;frame={x,y,w,h};layer.replaceChildren();failed=0;loaded=0;
+  const max=2**z;for(let tx=Math.floor(x/256);tx<=Math.floor((x+w)/256);tx++)for(let ty=Math.floor(y/256);ty<=Math.floor((y+h)/256);ty++){if(ty<0||ty>=max)continue;const img=el('img','am-map-tile');img.alt='';img.draggable=false;img.width=img.height=256;img.style.left=(tx*256-x)+'px';img.style.top=(ty*256-y)+'px';img.src='https://tile.openstreetmap.org/'+z+'/'+((tx%max+max)%max)+'/'+ty+'.png';img.addEventListener('load',()=>{loaded++});img.addEventListener('error',()=>{if(++failed>=2)hint.textContent='Карта недоступна. Укажите город и район вручную либо откройте Яндекс Карты.'});layer.append(img)}
+  mark();
+ }
+ const move=(dx,dy)=>{const [x,y]=project(center);center=unproject([x+dx,y+dy]);draw()};
+ [['←','Влево',()=>move(-160,0)],['↑','Вверх',()=>move(0,-160)],['↓','Вниз',()=>move(0,160)],['→','Вправо',()=>move(160,0)],['−','Уменьшить',()=>{if(z>9){z--;draw()}}],['+','Увеличить',()=>{if(z<16){z++;draw()}}]].forEach(([s,title,fn])=>{const b=el('button','am-map-button',s);b.type='button';b.setAttribute('aria-label',title);b.addEventListener('click',fn);tools.append(b)});
+ map.addEventListener('click',e=>{if(e.target.closest('a')||!loaded)return;const r=map.getBoundingClientRect();choose(unproject([frame.x+e.clientX-r.left,frame.y+e.clientY-r.top]))});
+ if('ResizeObserver'in window){new ResizeObserver(()=>draw()).observe(map)}else window.addEventListener('resize',draw);
+ draw();return {setCenter:p=>{center=p.slice();draw()},setPoint:p=>{selected=p;mark()}};
+}
+function mountLocationPage(){
+ const main=$('main');if(!main)return;
+ const first=$('.page-title',main);if(first){$('h1',first).textContent='Ваше местоположение';$('p',first).textContent='Заявки и исполнители подбираются по городу, району и расстоянию.'}
+ const panel=$('.panel',main),initial=loc();
+ const picker=makePicker(initial,(v,status)=>{
+  const ok=write('am-location-v44',v);
+  if(!ok){status.textContent='Браузер не разрешил сохранить настройки. Попробуйте снова.';return}
+  const ret=new URLSearchParams(location.search).get('return');
+  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'index.html';
+ },{button:'Применить к ленте'});
+ panel?.replaceWith(picker.box);
+}
+function attachLocationToForm(){
+ const main=$('main'),panel=main&&$('.panel',main);if(!panel)return;
+ const isJoin=page==='mechanic-join',isSettings=page==='settings',isRequest=['create-known','create-question'].includes(page);
+ const kind=isJoin?'executor':isSettings?role():isRequest?'draft-request':'draft-service';
+ const key='am-location-form-v44-'+kind,initial=normalize(read(key,loc()));
+ for(const l of $$('label',panel)){const t=l.firstChild?.textContent?.trim();if(['Регион','Радиус поиска','Город','Район работы'].includes(t))l.remove()}
+ const details=el('details','am-form-location');details.open=true;details.append(el('summary','','Местоположение '+(isJoin?'мастера или СТО':isRequest?'заявки':isSettings?'профиля':'услуги')));
+ const picker=makePicker(initial,(v,status)=>{const ok=write(key,v);if(isSettings&&ok)write('am-location-v44',v);status.textContent=ok?'Местоположение сохранено в демо.':'Не удалось сохранить.'},{compact:true,title:'Город, район или точка',button:'Сохранить местоположение'});
+ details.append(picker.box);const action=$('a.btn:last-child',panel);if(action){action.before(details);action.addEventListener('click',()=>{const v=picker.value();write(key,v);if(isSettings)write('am-location-v44',v)})}else panel.append(details);
+}
+const providers=Object.entries(cities).flatMap(([city,{districts}],ci)=>Object.entries(districts).map(([district,p],i)=>({id:'s'+ci+'-'+i,city,district,lat:p[0]+.003,lon:p[1]-.002,name:i%3===0?'Автосервис «Мотор '+(i+1)+'»':i%3===1?'Мастер '+['Александр','Илья','Сергей','Роман','Андрей'][i%5]:'Гараж '+['Алексея','Игоря','Дмитрия','Павла'][i%4],type:i%3===0?'СТО':'Частный мастер',category:topics[i%topics.length],rating:(4.6+(i%4)*.1).toFixed(1),count:12+i*7})));
+function mountCatalog(){
+ const main=$('main');if(!main)return;const l=loc(),isServices=page==='services';
+ const title=$('.page-title',main),footer=$('.foot',main);
+ if(title)$('p',title).textContent='В выбранном городе и районе · демонстрационные данные';
+ for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
+ const controls=el('section','am-catalog-controls'),locationLink=a(regionURL(),'am-catalog-location','⌖ '+labelOf(l)+(l.lat!==null&&l.radius?' · до '+l.radius+' км':' · весь город')+' · Изменить ›');
+ const sel=el('select');sel.setAttribute('aria-label','Специализация');sel.add(new Option('Все работы',''));topics.forEach(t=>sel.add(new Option(t,t)));controls.append(locationLink,sel);if(isServices)controls.append(a('create-service.html','am-new-request','＋ Разместить услугу'));
+ const list=el('div','am-catalog-list');main.insertBefore(controls,footer||null);main.insertBefore(list,footer||null);
+ function render(){
+  list.replaceChildren();const ps=localRows(providers,l).filter(p=>!sel.value||p.category===sel.value).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.nearDistrict)-Number(a.nearDistrict));
+  if(!ps.length)list.append(el('p','panel','Нет исполнителей по этим условиям. Измените район, радиус или специализацию.'));
+  ps.forEach((p,i)=>{
+    const card=el('article','am-catalog-card'),badge=el('span','am-category',p.category),h=el('h2','',''),link=p.type==='СТО'?'sto.html':'mechanic.html';
+    const work=tasks.find(t=>t[0]===p.category);
+    h.append(a(isServices?'service.html?pid='+p.id:link+'?pid='+p.id,'',isServices?work[1]:p.name));
+    card.append(badge,h,el('p','am-catalog-info',p.name+' · '+p.type+' · '+p.district+(p.km===null?'':' · ≈ '+distText(p.km))),el('p','am-picker-note',isServices?'Стоимость после уточнения объёма работ.':'★ '+p.rating+' · '+p.count+' отзывов (демо)'));
+    card.append(a(isServices?'service.html?pid='+p.id:link+'?pid='+p.id,'am-open-request','Подробнее ›'));list.append(card);
+  });
+ }
+ sel.addEventListener('change',render);render();
+}
+function mountRequestDetail(id){
+ const r=rows.find(x=>x.id===id);if(!r)return;
+ const main=$('main'),footer=$('.foot',main);if(!main)return;
+ for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.foot'))child.remove();
+ const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=r.title;
+ document.title=r.title+' — АвтоМастер';
+ const head=el('div','page-title');head.append(el('h1','',r.title),el('p','',r.car+' · '+r.city+' · '+r.district));
+ const details=el('section','panel am-detail'),status=el('span','am-request-state','Ищет мастера'),desc=el('p','',r.description),author=el('p','am-picker-note',r.author+' · '+formatTime(r.minutes)+' · Демо-заявка');details.append(status,author,desc,a('offer.html','am-new-request','Предложить условия'));
+ const offers=el('section','panel am-detail');offers.id='offers';offers.append(el('h2','','Предложения исполнителей'),el('p','am-picker-note',r.offers+' предложений · демонстрационные данные'));
+ if(!r.offers)offers.append(el('p','','Предложений пока нет.'));
+ else for(let i=0;i<r.offers;i++){const p=providers.filter(p=>p.city===r.city)[i];const line=el('div','am-detail-line');line.append(el('b','',p.name),el('span','','Условия уточняются'),a('estimate.html','am-open-request','Пример сметы ›'));offers.append(line)}
+ const comments=el('section','panel am-detail');comments.id='comments';comments.append(el('h2','','Публичное обсуждение'),el('p','am-picker-note',r.comments+' комментариев · демо'));
+ const samples=['Уточните, пожалуйста, когда удобно приехать.','Нужно посмотреть автомобиль, прежде чем оценивать работы.','Какие запчасти уже куплены?','Можно начать с проверки причины и затем согласовать смету.'];
+ if(!r.comments)comments.append(el('p','','Комментариев пока нет.'));
+ for(let i=0;i<r.comments;i++){const line=el('div','am-detail-comment');line.append(el('b','',names[(i+5)%names.length]),el('p','',samples[i%samples.length]));comments.append(line)}
+ comments.append(a('login.html','am-new-request','Войти, чтобы ответить'));
+ for(const block of [head,details,offers,comments])main.insertBefore(block,footer||null);
+}
+function mountProviderDetail(id){
+ const p=providers.find(x=>x.id===id);if(!p)return;
+ const main=$('main'),footer=$('.foot',main);if(!main)return;const isService=page==='service';const work=tasks.find(t=>t[0]===p.category);
+ for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.foot'))child.remove();
+ const name=isService?work[1]:p.name;document.title=name+' — АвтоМастер';const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=name;
+ const title=el('div','page-title');title.append(el('h1','',name),el('p','',p.city+' · '+p.district+' · '+p.type+' · демо'));
+ const panel=el('section','panel am-detail');panel.append(el('h2','','Местоположение'),el('p','',p.city+' · '+p.district),a('https://yandex.ru/maps/?text='+encodeURIComponent(p.lat+','+p.lon),'am-open-request','Открыть район на Яндекс Картах ↗'),el('h2','','Специализация'),el('p','',p.category+' · ★ '+p.rating+' · '+p.count+' отзывов (демо)'),el('p','am-picker-note','Условный профиль. Точный адрес и контакты не публикуются для демонстрационных данных.'),a('create.html','am-new-request','Создать заявку'));
+ main.insertBefore(title,footer||null);main.insertBefore(panel,footer||null);
+}
+function buildOrders(){
+ const main=$('main');if(!main)return;const title=$('.page-title',main),footer=$('.foot',main);
+ if(title)$('p',title).textContent='Открытые заявки в выбранном городе · демонстрационные данные';
+ for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
+ const controls=el('div','am-feed-controls'),search=el('input'),category=el('select'),sort=el('select');search.id='am-feed-search';search.type='search';search.placeholder='Поиск по авто, работе или району';search.setAttribute('aria-label','Поиск по заявкам');category.id='am-feed-category';category.setAttribute('aria-label','Категория');category.add(new Option('Все работы',''));sort.id='am-feed-sort';sort.setAttribute('aria-label','Порядок заявок');[['near','Сначала ближе'],['new','Сначала новые'],['active','Активные обсуждения']].forEach(([v,t])=>sort.add(new Option(t,v)));controls.append(search,category,sort);
+ const meta=el('div','am-feed-meta'),count=el('span');count.id='am-feed-count';count.setAttribute('aria-live','polite');meta.append(count);
+ const feed=el('div','am-request-feed');feed.id='am-request-feed';
+ const more=el('div','am-feed-more'),button=el('button','am-more','Показать ещё 20'),end=el('p'),sent=el('div');button.id='am-load-more';button.type='button';end.id='am-feed-end';sent.id='am-feed-sentinel';more.append(button,end,sent);
+ for(const x of [a(regionURL(),'am-catalog-location','⌖ '+labelOf(loc())+' · Изменить ›'),controls,meta,feed,more])main.insertBefore(x,footer||null);
+ mountFeed(feed);
+}
+if(home)mountFeed($('#am-request-feed'));
+if(page==='region')mountLocationPage();
+if(['settings','mechanic-join','create-known','create-question','create-service'].includes(page))attachLocationToForm();
+if(['services','mechanics'].includes(page))mountCatalog();
+if(page==='orders')buildOrders();
+if(page==='saved'){
+ const main=$('main'),footer=$('.foot',main),title=$('.page-title',main);
+ if(main){
+  for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
+  if(title)$('p',title).textContent='Заявки, которые вы сохранили на этом устройстве.';
+  const selected=new Set(read('am-saved-requests-v44',[])),list=el('div','am-catalog-list');
+  function render(){list.replaceChildren();const items=rows.filter(r=>selected.has(r.id));if(!items.length)list.append(el('p','panel','Вы ещё не сохранили ни одной заявки.'));items.forEach(r=>{const card=el('article','am-catalog-card');card.append(el('span','am-category',r.category),a('request.html?id='+r.id,'am-catalog-info',r.title),el('p','am-picker-note',r.car+' · '+r.city+' · '+r.district));const remove=el('button','am-text-button','Удалить из избранного');remove.type='button';remove.addEventListener('click',()=>{selected.delete(r.id);write('am-saved-requests-v44',[...selected]);render()});card.append(remove);list.append(card)})}
+  main.insertBefore(list,footer||null);render();
+ }
+}
+const params=new URLSearchParams(location.search);
+if(page==='request'&&params.has('id'))mountRequestDetail(params.get('id'));
+if(['mechanic','sto','service'].includes(page)&&params.has('pid'))mountProviderDetail(params.get('pid'));
+})();
