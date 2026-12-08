@@ -1,4 +1,4 @@
-/* AutoMaster V4.6 — location-first demo. Real users, orders and geocoding require a backend.
+/* AutoMaster V4.7 — location-first demo. Real users, orders and geocoding require a backend.
    Set a domain-restricted Yandex JavaScript API 2.1 browser key below to enable Yandex.
    Until then, the preview uses small, on-demand OpenStreetMap raster maps. */
 (() => {
@@ -106,10 +106,6 @@ function vehicleIcon(car){
 function iconGraphic(name){
  const paths={
  chat:'M4 5h16v12H9l-5 4z',offer:'M5 4h14v16H5z M8 8h8 M8 12h8',
- car:'M3 16v-5l4-1 4-5h6l4 5 1 2v4h-3 M7 16h10 M2 16h1 M4 10h16 M7 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M19 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
- wagon:'M3 16v-5l4-6h13l2 6v5h-3 M7 16h10 M2 16h1 M5 10h16 M15 5v5 M5 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M19 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
- hatch:'M3 16v-5l5-6h9l5 8v3h-3 M7 16h10 M2 16h1 M5 10h15 M5 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M19 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
- suv:'M2 16v-5l4-1 3-5h9l4 6v5h-2 M7 17h10 M5 10h15 M14 5v5 M5 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5 M19 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
  suspension:'M8 3h8 M12 3v3 M7 7h10l-10 4h10l-10 4h10 M12 16v5 M8 21h8',
  engine:'M3 9h3l3-4h7l3 4h3v9h-5l-2 2H8l-3-4H3z M10 2h5 M12 2v3 M1 10v5 M19 12h3',
  electric:'M13 2 5 14h6l-1 8 9-12h-6z',
@@ -124,7 +120,31 @@ function iconGraphic(name){
  const x=el('span','am-inline-icon');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.service)+'"/></svg>';return x;
 }
 function categoryBadge(category){const tag=el('span','am-category am-category-icon');tag.append(iconGraphic(workIcons[category]||'service'),el('span','',category));return tag}
-function vehicleBadge(car){const tag=el('span','am-car');tag.append(iconGraphic(vehicleIcon(car)),el('span','',car||'Автомобиль не указан'));return tag}
+// Filled side profiles with negative-space glazing and separate wheels.
+const vehicleProfiles={
+ car:{
+  roof:'M2 14 Q2 11 5 10 L10 10 16 5 Q17 4 20 4 H29 Q32 4 34 7 L38 10 43 11 Q46 11.6 46 15 V16.8 Q46 18 44 18',
+  windows:'M13.5 10 17.5 6.5 23 6.5 23 10Z M25 6.5H29 Q30.5 6.5 32 8L34 10H25Z'
+ },
+ wagon:{
+  roof:'M2 14 3.5 7 Q4 4 7 4 H29 Q32 4 34 7 L38 10 43 11 Q46 11.6 46 15 V16.8 Q46 18 44 18',
+  windows:'M6 6.5H13V10H5.4Z M15 6.5H23V10H15Z M25 6.5H29 Q30.5 6.5 32 8L34 10H25Z'
+ },
+ hatch:{
+  roof:'M2 14 4 9 10 5 Q12 4 15 4 H29 Q32 4 34 7 L38 10 43 11 Q46 11.6 46 15 V16.8 Q46 18 44 18',
+  windows:'M7.5 10 12 6.5H23V10Z M25 6.5H29 Q30.5 6.5 32 8L34 10H25Z'
+ },
+ suv:{
+  roof:'M2 14 3 6 Q4 3 7 3 H29 Q32 3 34 6 L38 9 43 10 Q46 10.6 46 14 V16.8 Q46 18 44 18',
+  windows:'M6 5.5H13V9.5H5.3Z M15 5.5H23V9.5H15Z M25 5.5H29 Q30.5 5.5 32 7L34.5 9.5H25Z'
+ }
+};
+function vehicleGraphic(car){
+ const profile=vehicleProfiles[vehicleIcon(car)]||vehicleProfiles.car;
+ const lower=' H41 A5 5 0 0 0 31 18 H17 A5 5 0 0 0 7 18 H4 Q2 18 2 16Z';
+ const x=el('span','am-vehicle-icon');x.innerHTML='<svg viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="'+profile.roof+lower+' '+profile.windows+'"/><circle cx="12" cy="18" r="3.6" stroke="currentColor" stroke-width="1.8"/><circle cx="36" cy="18" r="3.6" stroke="currentColor" stroke-width="1.8"/></svg>';return x;
+}
+function vehicleBadge(car){const tag=el('span','am-car');tag.append(vehicleGraphic(car||''),el('span','',car||'Автомобиль не указан'));return tag}
 function requestMetadata(r){const meta=el('div','am-request-metadata');meta.append(categoryBadge(r.category||'Работы'),vehicleBadge(r.car));return meta}
 function attachments(r){return Array.isArray(r.photos)?r.photos.filter(p=>p&&(p.source==='demo'&&p.file||typeof p.url==='string'&&p.url.startsWith('data:image/jpeg;base64,'))):[]}
 function feedAttachment(r,href){
