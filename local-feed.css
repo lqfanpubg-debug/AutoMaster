@@ -174,3 +174,26 @@
 @media(prefers-reduced-motion:reduce){.am-request-photo img{transition:none}}
 .am-photo-detail img,.am-draft-gallery img{object-fit:contain;background:#171515}
 .am-upload-preview .am-text-button{justify-self:start}
+
+/* V4.6 — shared metadata icons and compact optional user attachments. */
+.am-request-metadata{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;min-width:0}
+.am-category-icon{display:inline-flex;align-items:center;gap:5px;font-weight:600;max-width:100%}
+.am-category-icon .am-inline-icon{width:15px;height:15px;color:#edbd79}
+.am-request-metadata .am-car{font-size:12px;min-width:0;gap:5px;line-height:1.35}
+.am-request-metadata .am-car .am-inline-icon{width:21px;height:21px;color:#cdb498}
+.am-request-copy{gap:7px}
+.am-request-body .am-feed-attachment{flex:0 0 112px;width:112px;height:77px;align-self:center;border-radius:8px}
+.am-feed-attachment .am-photo-caption{left:auto;bottom:4px;right:4px;border-radius:5px;display:flex;align-items:center;gap:3px;padding:3px 5px;background:#141211de;font-size:10px}
+.am-feed-attachment .am-photo-caption .am-inline-icon{width:12px;height:12px;color:#fff4e6}
+.am-demo-attachment{position:absolute;left:4px;top:4px;color:#fff4e6;background:#141211de;padding:2px 4px;font-size:9px;border-radius:4px}
+.am-catalog-card .am-category-icon .am-inline-icon{width:21px;height:21px}
+.am-detail .am-request-card{max-width:100%}
+@media(max-width:900px){
+ .am-request-metadata{gap:5px 8px}
+ .am-request-body .am-feed-attachment{flex-basis:78px;width:78px;height:60px}
+ .am-request-metadata .am-car{font-size:11px}
+ .am-request-metadata .am-car .am-inline-icon{width:18px;height:18px}
+ .am-feed-attachment .am-photo-caption{font-size:9px;padding:2px 4px;right:3px;bottom:3px}
+ .am-demo-attachment{font-size:8px}
+}
+@media(max-width:370px){.am-request-body .am-feed-attachment{flex-basis:66px;width:66px;height:56px}}

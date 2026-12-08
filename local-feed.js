@@ -1,4 +1,4 @@
-/* AutoMaster V4.5 — location-first demo. Real users, orders and geocoding require a backend.
+/* AutoMaster V4.6 — location-first demo. Real users, orders and geocoding require a backend.
    Set a domain-restricted Yandex JavaScript API 2.1 browser key below to enable Yandex.
    Until then, the preview uses small, on-demand OpenStreetMap raster maps. */
 (() => {
@@ -39,15 +39,20 @@ const tasks=[
  ['Электрика','Не включается обогрев заднего стекла','Кнопка горит, но стекло не оттаивает. Нужна проверка цепи.']
 ];
 const cars=['LADA Largus · 2019','Ford Focus III · 2013','LADA Vesta · 2019','Kia Rio · 2020','Hyundai Solaris · 2018','Renault Logan · 2016','Volkswagen Polo · 2019','BMW 3 · 2015','Toyota Corolla · 2017','Haval Jolion · 2022','Geely Coolray · 2023','LADA Granta · 2021','Skoda Rapid · 2018','Nissan Qashqai · 2016','LADA Priora · 2012'];
-const vehiclePhotos={'LADA Largus':'largus.webp','Ford Focus III':'focus.webp','LADA Priora':'feed-priora.webp'};
+// A few explicitly fictional attachments illustrate the optional upload UI.
 const taskPhotos={'Подвеска':'suspension.webp','ТО':'oil.webp','Трансмиссия':'clutch.webp','Двигатель':'feed-engine.webp','Диагностика':'feed-workshop.webp'};
-function photoFor(car,category){const model=car.split(' · ')[0];return vehiclePhotos[model]?{file:vehiclePhotos[model],caption:'Иллюстрация автомобиля'}:taskPhotos[category]?{file:taskPhotos[category],caption:'Иллюстрация работ'}:null}
+function demoAttachments(task,i){
+ if(![1,6,16,21].includes(i%24)||!taskPhotos[task[0]])return [];
+ const files=[taskPhotos[task[0]]];
+ if(task[0]==='Диагностика')files.push('feed-engine.webp');
+ return files.map(file=>({file,caption:'Демо-вложение',source:'demo'}));
+}
 const names=['Алексей П.','Дмитрий К.','Илья М.','Марина С.','Андрей В.','Олег Н.','Анна Р.','Сергей Т.','Павел Д.','Виктор А.','Елена М.','Роман Л.','Максим В.','Ирина К.'];
 const rows=Object.entries(cities).flatMap(([city,{districts}],ci)=>{
  const ds=Object.entries(districts);
  return Array.from({length:48},(_,i)=>{
  const t=tasks[(i+ci*5)%tasks.length],d=ds[(i*5+Math.floor(i/ds.length))%ds.length],car=cars[(i*7+ci)%cars.length];
- return {id:'r'+ci+'-'+i,city,district:d[0],lat:d[1][0]+((i%5)-2)*.0015,lon:d[1][1]+((i%7)-3)*.0014,category:t[0],title:t[1],description:t[2],car,photo:photoFor(car,t[0]),author:names[(i+ci*3)%names.length],minutes:12+i*29+(ci*3),comments:(i*7+3)%19,offers:(i*3)%7};
+ return {id:'r'+ci+'-'+i,city,district:d[0],lat:d[1][0]+((i%5)-2)*.0015,lon:d[1][1]+((i%7)-3)*.0014,category:t[0],title:t[1],description:t[2],car,photos:demoAttachments(t,i),author:names[(i+ci*3)%names.length],minutes:12+i*29+(ci*3),comments:(i*7+3)%19,offers:(i*3)%7};
  });
 });
 const defaultLocation={city:'Москва',district:'',street:'',lat:null,lon:null,radius:0,precision:'city'};
@@ -90,7 +95,49 @@ function mediaPhoto(photo,{detail=false,href=null}={}){
  const caption=el('span','am-photo-caption',photo.caption||'Фото пользователя');figure.append(img,caption);
  img.addEventListener('error',()=>figure.remove());return figure;
 }
-function iconGraphic(name){const paths={chat:'M4 5h16v12H9l-5 4z',offer:'M5 4h14v16H5z M8 8h8 M8 12h8',car:'M4 16v4 M20 16v4 M3 10l3-6h12l3 6v7H3z M3 10h18 M7 14h2 M15 14h2'};const x=el('span','am-inline-icon');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';return x}
+// A consistent line-icon family — category and body type, not stock pictures.
+const workIcons={'Подвеска':'suspension','Двигатель':'engine','Электрика':'electric','ТО':'oil','Трансмиссия':'gear','Тормоза':'brake','Кузов':'body','Диагностика':'diagnostic'};
+function vehicleIcon(car){
+ if(/Largus/i.test(car))return 'wagon';
+ if(/Focus|Priora/i.test(car))return 'hatch';
+ if(/Qashqai|Coolray|Jolion/i.test(car))return 'suv';
+ return 'car';
+}
+function iconGraphic(name){
+ const paths={
+ chat:'M4 5h16v12H9l-5 4z',offer:'M5 4h14v16H5z M8 8h8 M8 12h8',
+ car:'M3 16v-5l4-1 4-5h6l4 5 1 2v4h-3 M7 16h10 M2 16h1 M4 10h16 M7 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M19 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+ wagon:'M3 16v-5l4-6h13l2 6v5h-3 M7 16h10 M2 16h1 M5 10h16 M15 5v5 M5 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M19 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+ hatch:'M3 16v-5l5-6h9l5 8v3h-3 M7 16h10 M2 16h1 M5 10h15 M5 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M19 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+ suv:'M2 16v-5l4-1 3-5h9l4 6v5h-2 M7 17h10 M5 10h15 M14 5v5 M5 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5 M19 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+ suspension:'M8 3h8 M12 3v3 M7 7h10l-10 4h10l-10 4h10 M12 16v5 M8 21h8',
+ engine:'M3 9h3l3-4h7l3 4h3v9h-5l-2 2H8l-3-4H3z M10 2h5 M12 2v3 M1 10v5 M19 12h3',
+ electric:'M13 2 5 14h6l-1 8 9-12h-6z',
+ oil:'M3 10h4l3-3h5l4 4 3-1-3 5h-3l-2 4H5l-2-3z M9 4h5 M11 4v3 M2 12H1',
+ gear:'M8 3v6h8V3 M12 9v12 M8 15h8 M5 3h6 M13 3h6 M9 21h6',
+ brake:'M12 3a9 9 0 1 0 0 18 M12 3a9 9 0 0 1 0 18 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M18 5l3 3v8l-3 3',
+ body:'M4 10l3-6h10l3 6v9H4z M4 10h16 M12 10v9 M6 14h3 M15 14h3',
+ diagnostic:'M3 4h18v13H3z M6 11h3l2-4 3 6 2-2h2 M9 17v4 M15 17v4 M7 21h10',
+ service:'M14 4a5 5 0 0 0-6 6L3 15a3 3 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-4-4z',
+ photo:'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.1'
+ };
+ const x=el('span','am-inline-icon');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.service)+'"/></svg>';return x;
+}
+function categoryBadge(category){const tag=el('span','am-category am-category-icon');tag.append(iconGraphic(workIcons[category]||'service'),el('span','',category));return tag}
+function vehicleBadge(car){const tag=el('span','am-car');tag.append(iconGraphic(vehicleIcon(car)),el('span','',car||'Автомобиль не указан'));return tag}
+function requestMetadata(r){const meta=el('div','am-request-metadata');meta.append(categoryBadge(r.category||'Работы'),vehicleBadge(r.car));return meta}
+function attachments(r){return Array.isArray(r.photos)?r.photos.filter(p=>p&&(p.source==='demo'&&p.file||typeof p.url==='string'&&p.url.startsWith('data:image/jpeg;base64,'))):[]}
+function feedAttachment(r,href){
+ const photos=attachments(r);if(!photos.length)return null;
+ const figure=mediaPhoto(photos[0],{href});if(!figure)return null;
+ figure.classList.add('am-feed-attachment');const label=figure.querySelector('.am-photo-caption');
+ label.replaceChildren(iconGraphic('photo'),el('span','',photos.length>1?'+'+(photos.length-1):'1 фото'));
+ figure.setAttribute('aria-label','Открыть заявку: '+photos.length+' фото'+(photos[0].source==='demo'?' (демо)':''));
+ figure.title=photos[0].source==='demo'?'Демонстрационное вложение':'Фото пользователя';
+ if(photos[0].source==='demo')figure.append(el('span','am-demo-attachment','Демо'));
+ return figure;
+}
+function fullGallery(r){const photos=attachments(r);if(!photos.length)return null;const gallery=el('div','am-draft-gallery');photos.forEach(p=>{const f=mediaPhoto(p,{detail:true});if(f)gallery.append(f)});return gallery}
 function starRating(p){const rating=el('span','am-star-rating');rating.append(el('span','am-star','★'),el('b','',p.rating.replace('.',',')),el('small','','· '+p.count+' отзывов'));return rating}
 function mountEngine(){
  const svg=$('[data-am-engine]');if(!svg)return;
@@ -124,7 +171,10 @@ function mountFeed(container,{heading=false}={}){
    const top=el('div','am-request-top'),av=el('span','am-initials',r.author.split(' ').map(s=>s[0]).join(''));av.setAttribute('aria-hidden','true');
    const author=el('div','am-author'),nm=el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+r.district+(r.km===null?'':' · ≈ '+distText(r.km))));
    const status=el('span','am-request-state','Ищет мастера');top.append(av,author,status);
-   const main=el('div','am-request-content'),tag=el('span','am-category',r.category),title=el('h2',''),carLabel=el('div','am-car');carLabel.append(iconGraphic('car'),el('span','',r.car));title.append(a(base+'request.html?id='+encodeURIComponent(r.id),'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');copy.append(tag,title,carLabel,el('p','',r.description));body.append(copy);const picture=mediaPhoto(r.photo,{href:base+'request.html?id='+encodeURIComponent(r.id)});if(picture)body.append(picture);main.append(body);
+   const main=el('div','am-request-content'),title=el('h2',''),href=base+'request.html?id='+encodeURIComponent(r.id);
+   title.append(a(href,'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');
+   copy.append(title,requestMetadata(r),el('p','',r.description));body.append(copy);
+   const picture=feedAttachment(r,href);if(picture)body.append(picture);main.append(body);
    const footer=el('div','am-request-footer'),comments=a(base+'request.html?id='+encodeURIComponent(r.id)+'#comments','am-count',r.comments+' '+plural(r.comments,'комментарий','комментария','комментариев')),offers=a(base+'request.html?id='+encodeURIComponent(r.id)+'#offers','am-count',r.offers+' '+plural(r.offers,'предложение','предложения','предложений'));
    const save=el('button','am-save');save.type='button';save.setAttribute('aria-label','Сохранить заявку');save.setAttribute('aria-pressed',String(saved.has(r.id)));save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{saved.has(r.id)?saved.delete(r.id):saved.add(r.id);write('am-saved-requests-v44',[...saved]);save.setAttribute('aria-pressed',String(saved.has(r.id)))});
    comments.prepend(iconGraphic('chat'));offers.prepend(iconGraphic('offer'));footer.append(comments,offers,save,a(base+'request.html?id='+encodeURIComponent(r.id),'am-open-request','Открыть ›'));card.append(top,main,footer);return card;
@@ -282,10 +332,9 @@ function mountCatalog(){
   list.replaceChildren();const ps=localRows(providers,l).filter(p=>!sel.value||p.category===sel.value).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.nearDistrict)-Number(a.nearDistrict));
   if(!ps.length)list.append(el('p','panel','Нет исполнителей по этим условиям. Измените район, радиус или специализацию.'));
   ps.forEach((p,i)=>{
-    const card=el('article','am-catalog-card'),badge=el('span','am-category',p.category),h=el('h2','',''),link=p.type==='СТО'?'sto.html':'mechanic.html';
+    const card=el('article','am-catalog-card'),badge=categoryBadge(p.category),h=el('h2','',''),link=p.type==='СТО'?'sto.html':'mechanic.html';
     const work=tasks.find(t=>t[0]===p.category);
     h.append(a(isServices?'service.html?pid='+p.id:link+'?pid='+p.id,'',isServices?work[1]:p.name));
-    const photo=mediaPhoto({file:taskPhotos[p.category]||'feed-workshop.webp',caption:isServices?'Иллюстрация работ':'Иллюстрация специализации'});if(photo)card.append(photo);
     card.append(badge,h,el('p','am-catalog-info',p.name+' · '+p.type+' · '+p.district+(p.km===null?'':' · ≈ '+distText(p.km))),starRating(p));if(isServices)card.append(el('p','am-picker-note','Стоимость после уточнения объёма работ.'));
     card.append(a(isServices?'service.html?pid='+p.id:link+'?pid='+p.id,'am-open-request','Подробнее ›'));list.append(card);
   });
@@ -299,7 +348,7 @@ function mountRequestDetail(id){
  const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=r.title;
  document.title=r.title+' — АвтоМастер';
  const head=el('div','page-title');head.append(el('h1','',r.title),el('p','',r.car+' · '+r.city+' · '+r.district));
- const details=el('section','panel am-detail'),status=el('span','am-request-state','Ищет мастера'),desc=el('p','',r.description),author=el('p','am-picker-note',r.author+' · '+formatTime(r.minutes)+' · Демо-заявка');details.append(status,author,desc);const picture=mediaPhoto(r.photo,{detail:true});if(picture)details.append(picture);details.append(a('offer.html','am-new-request','Предложить условия'));
+ const details=el('section','panel am-detail'),status=el('span','am-request-state','Ищет мастера'),desc=el('p','',r.description),author=el('p','am-picker-note',r.author+' · '+formatTime(r.minutes)+' · Демо-заявка');details.append(status,author,requestMetadata(r),desc);const gallery=fullGallery(r);if(gallery)details.append(el('h2','','Фотографии'),gallery);details.append(a('offer.html','am-new-request','Предложить условия'));
  const offers=el('section','panel am-detail');offers.id='offers';offers.append(el('h2','','Предложения исполнителей'),el('p','am-picker-note',r.offers+' предложений · демонстрационные данные'));
  if(!r.offers)offers.append(el('p','','Предложений пока нет.'));
  else for(let i=0;i<r.offers;i++){const p=providers.filter(p=>p.city===r.city)[i];const line=el('div','am-detail-line');line.append(el('b','',p.name),starRating(p),el('span','','Условия уточняются'),a('estimate.html','am-open-request','Пример сметы ›'));offers.append(line)}
@@ -339,7 +388,7 @@ function preparePhoto(file){
  return new Promise((resolve,reject)=>{
   if(!file.type.startsWith('image/')||file.size>12*1024*1024){reject(new Error('type/size'));return}
   const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{try{const max=1100,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#242120';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.76);if(!data.startsWith('data:image/jpeg'))throw Error('encoding');resolve({url:data,caption:'Фото пользователя'})}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};
+  img.onload=()=>{try{const max=1100,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#242120';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.76);if(!data.startsWith('data:image/jpeg'))throw Error('encoding');resolve({url:data,caption:'Фото пользователя',source:'user'})}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};
   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('decode'))};img.src=url;
  });
 }
@@ -372,7 +421,12 @@ function mountPhotoDraft(){
  for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.foot'))child.remove();
  const title=el('div','page-title');title.append(el('h1','',draft.title),el('p','',draft.vehicle+' · '+labelOf(normalize(draft.location))));
  const body=el('section','panel am-detail');body.append(el('span','am-category','Предпросмотр · не опубликовано'),el('p','',draft.desc));
- const gallery=el('div','am-draft-gallery');draft.photos.slice(0,4).forEach(p=>{if(typeof p.url==='string'&&p.url.startsWith('data:image/jpeg;base64,')){const f=mediaPhoto(p,{detail:true});if(f)gallery.append(f)}});
+ const sample={category:draft.form==='create-question'?'Диагностика':'Работы',car:draft.vehicle,title:draft.title,description:draft.desc,photos:draft.photos.slice(0,4)};
+ const preview=el('article','am-request-card'),previewBody=el('div','am-request-body'),copy=el('div','am-request-copy');
+ copy.append(el('h2','',sample.title),requestMetadata(sample),el('p','',sample.description));previewBody.append(copy);
+ const thumb=feedAttachment(sample,'#draft-gallery');if(thumb)previewBody.append(thumb);preview.append(previewBody);
+ const gallery=fullGallery(sample)||el('div');gallery.id='draft-gallery';
+ body.append(el('h2','','Как заявка будет выглядеть в ленте'),preview,el('h2','','Все фотографии заявки'));
  body.append(gallery,el('p','am-picker-note','Файлы находятся только в браузере. Реальная публикация и отправка ещё не подключены.'),a(draft.form+'.html','am-new-request','Вернуться к редактированию'));
  main.insertBefore(title,foot||null);main.insertBefore(body,foot||null);
 }
@@ -388,7 +442,7 @@ if(page==='saved'){
   for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
   if(title)$('p',title).textContent='Заявки, которые вы сохранили на этом устройстве.';
   const selected=new Set(read('am-saved-requests-v44',[])),list=el('div','am-catalog-list');
-  function render(){list.replaceChildren();const items=rows.filter(r=>selected.has(r.id));if(!items.length)list.append(el('p','panel','Вы ещё не сохранили ни одной заявки.'));items.forEach(r=>{const card=el('article','am-catalog-card');card.append(el('span','am-category',r.category),a('request.html?id='+r.id,'am-catalog-info',r.title),el('p','am-picker-note',r.car+' · '+r.city+' · '+r.district));const remove=el('button','am-text-button','Удалить из избранного');remove.type='button';remove.addEventListener('click',()=>{selected.delete(r.id);write('am-saved-requests-v44',[...selected]);render()});card.append(remove);list.append(card)})}
+  function render(){list.replaceChildren();const items=rows.filter(r=>selected.has(r.id));if(!items.length)list.append(el('p','panel','Вы ещё не сохранили ни одной заявки.'));items.forEach(r=>{const card=el('article','am-catalog-card');card.append(requestMetadata(r),a('request.html?id='+r.id,'am-catalog-info',r.title),el('p','am-picker-note',r.car+' · '+r.city+' · '+r.district));const remove=el('button','am-text-button','Удалить из избранного');remove.type='button';remove.addEventListener('click',()=>{selected.delete(r.id);write('am-saved-requests-v44',[...selected]);render()});card.append(remove);list.append(card)})}
   main.insertBefore(list,footer||null);render();
  }
 }
