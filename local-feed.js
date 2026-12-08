@@ -1,4 +1,4 @@
-/* AutoMaster V4.7 — location-first demo. Real users, orders and geocoding require a backend.
+/* AutoMaster V4.8 — location-first demo. Real users, orders and geocoding require a backend.
    Set a domain-restricted Yandex JavaScript API 2.1 browser key below to enable Yandex.
    Until then, the preview uses small, on-demand OpenStreetMap raster maps. */
 (() => {
