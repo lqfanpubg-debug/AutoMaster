@@ -110,10 +110,6 @@
 
 /* V4.5: restrained automotive accents, optional photos, local reputation. */
 .am-feed-title{gap:16px;align-items:center}
-.am-tech-accent{flex:0 0 202px;max-width:202px;min-width:0;padding:5px 8px;border-left:1px solid #c09b622e;opacity:.92}
-.am-tech-caption{display:flex;align-items:center;gap:6px;color:#bba88a;font-size:9px;letter-spacing:1.6px;font-weight:650;white-space:nowrap;margin:0 0 3px 4px}
-.am-tech-caption span{width:5px;height:5px;border-radius:50%;background:#dfb06c;box-shadow:0 0 6px #dda35477}
-.am-tech-accent svg{display:block;width:100%;height:auto;max-height:87px}
 .am-nearby-link{font-size:12px;color:#e8c69a;white-space:nowrap;display:none}
 .am-feed-controls{grid-template-columns:minmax(0,1fr) minmax(120px,145px) minmax(115px,145px) minmax(132px,170px)}
 .am-request-body{display:flex;align-items:flex-start;gap:16px;min-width:0}
@@ -157,9 +153,6 @@
 }
 @media(max-width:1249px){.am-nearby-link{display:inline-block}}
 @media(max-width:900px){
- .am-tech-accent{flex:0 0 126px;max-width:126px;padding:5px 0 5px 7px}
- .am-tech-caption{font-size:7px;letter-spacing:.8px;margin-left:0}
- .am-tech-accent svg{max-height:70px}
  .am-feed-title{gap:8px;align-items:center}
  .am-feed-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
  .am-feed-controls input{grid-column:1/-1}
@@ -173,7 +166,7 @@
  .am-upload-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .am-nearby-link{font-size:11px}
 }
-@media(max-width:370px){.am-tech-accent{flex-basis:97px;max-width:97px}.am-tech-caption{font-size:6px;letter-spacing:.3px}.am-request-photo{flex-basis:86px;width:86px;height:79px}.am-request-copy h2{font-size:16px}.am-photo-detail{width:100%;height:auto;flex:none}}
+@media(max-width:370px){.am-request-photo{flex-basis:86px;width:86px;height:79px}.am-request-copy h2{font-size:16px}.am-photo-detail{width:100%;height:auto;flex:none}}
 @media(prefers-reduced-motion:reduce){.am-request-photo img{transition:none}}
 .am-photo-detail img,.am-draft-gallery img{object-fit:contain;background:#171515}
 .am-upload-preview .am-text-button{justify-self:start}
@@ -209,3 +202,26 @@
 
 /* V4.8 — a calm, readable open-request status on desktop and mobile. */
 @media (min-width:371px) and (max-width:900px){.am-request-state{font-size:11px;padding:5px 9px}}
+
+/* V4.9 — rendered, moving engine as an atmospheric part of the header. */
+.am-feed-title{position:relative;isolation:isolate;min-height:156px;overflow:hidden;align-items:center;gap:0}
+.am-feed-title>div:first-child{position:relative;z-index:2;max-width:67%;padding:12px 0}
+.am-engine-backdrop{pointer-events:none;position:absolute;z-index:0;right:-5px;top:-2px;bottom:-2px;width:min(54%,390px);overflow:hidden;
+ background:radial-gradient(ellipse at 68% 48%,#5941261e,transparent 64%);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 35%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 35%,#000 88%,transparent 100%);
+}
+.am-engine-motion{position:absolute;right:0;top:50%;width:100%;height:auto;max-height:none;transform:translateY(-50%);object-fit:contain;display:block;opacity:.88;
+ -webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 12%,#000 89%,transparent 100%);mask-image:linear-gradient(0deg,transparent 0%,#000 12%,#000 89%,transparent 100%);
+}
+
+.am-feed-heading .am-location-strip{margin-top:8px}
+@media(max-width:900px){
+ .am-feed-title{min-height:112px}
+ .am-feed-title>div:first-child{max-width:76%;padding:8px 0}
+ .am-engine-backdrop{right:-8px;width:62%;top:-8px;bottom:-8px}
+ .am-engine-backdrop{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 46%,#000 88%,transparent 100%)}
+ .am-engine-motion{opacity:.58}
+
+ .am-feed-heading .am-location-strip{margin-top:5px}
+}
+@media(max-width:370px){.am-feed-title>div:first-child{max-width:82%}.am-engine-motion{opacity:.52}}

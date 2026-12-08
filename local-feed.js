@@ -1,4 +1,4 @@
-/* AutoMaster V4.8 — location-first demo. Real users, orders and geocoding require a backend.
+/* AutoMaster V4.9 — location-first demo. Real users, orders and geocoding require a backend.
    Set a domain-restricted Yandex JavaScript API 2.1 browser key below to enable Yandex.
    Until then, the preview uses small, on-demand OpenStreetMap raster maps. */
 (() => {
@@ -160,14 +160,19 @@ function feedAttachment(r,href){
 function fullGallery(r){const photos=attachments(r);if(!photos.length)return null;const gallery=el('div','am-draft-gallery');photos.forEach(p=>{const f=mediaPhoto(p,{detail:true});if(f)gallery.append(f)});return gallery}
 function starRating(p){const rating=el('span','am-star-rating');rating.append(el('span','am-star','★'),el('b','',p.rating.replace('.',',')),el('small','','· '+p.count+' отзывов'));return rating}
 function mountEngine(){
- const svg=$('[data-am-engine]');if(!svg)return;
- const cylinders=$$('[data-am-cylinder]',svg).map((g,i)=>({x:38+i*54,piston:$('[data-am-piston]',g),rod:$('[data-am-rod]',g),pin:$('[data-am-pin]',g),combustion:$('[data-am-combustion]',g),phase:(i===1||i===2)?Math.PI:0}));
- const motion=matchMedia('(prefers-reduced-motion: reduce)');let visible=true,frame=0;
- function draw(t){for(const c of cylinders){const angle=t/850+c.phase,x=c.x+12*Math.sin(angle),y=85+12*Math.cos(angle),py=37+11*Math.cos(angle),offset=py-44;c.piston.setAttribute('transform','translate(0 '+offset.toFixed(2)+')');c.rod.setAttribute('x2',x.toFixed(2));c.rod.setAttribute('y2',y.toFixed(2));c.rod.setAttribute('y1',py.toFixed(2));c.pin.setAttribute('cx',x.toFixed(2));c.pin.setAttribute('cy',y.toFixed(2));c.combustion.setAttribute('height',Math.max(1,py-29).toFixed(2))}}
- function tick(t){frame=0;if(!visible||document.hidden||motion.matches)return;draw(t);frame=requestAnimationFrame(tick)}
- function start(){if(frame)cancelAnimationFrame(frame);frame=0;if(!visible||document.hidden||motion.matches){draw(0);return}frame=requestAnimationFrame(tick)}
- if('IntersectionObserver'in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;start()}).observe(svg)}
- document.addEventListener('visibilitychange',start);motion.addEventListener('change',start);draw(0);start();
+ const video=$('video[data-am-engine]');if(!video)return;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');let visible=false,failed=false,pending=false;
+ video.muted=true;video.loop=true;video.playsInline=true;
+ function update(){
+  if(motion.matches){video.pause();if(video.hasAttribute('src')){video.removeAttribute('src');video.load()}return}
+  if(!visible||document.hidden||failed){video.pause();return}
+  if(!video.hasAttribute('src'))video.src=video.dataset.src;
+  if(video.paused&&!pending){pending=true;video.play().catch(()=>{}).finally(()=>{pending=false})}
+ }
+ video.addEventListener('error',()=>{failed=true;video.pause();video.removeAttribute('src');video.load()});
+ if('IntersectionObserver'in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;update()},{threshold:.1}).observe(video)}
+ else{visible=true;update()}
+ document.addEventListener('visibilitychange',update);motion.addEventListener('change',update);
 }
 function nearbyMasters(l){
  const ps=localRows(providers,l).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.rating)-Number(a.rating)).slice(0,3);
