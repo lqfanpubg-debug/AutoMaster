@@ -402,3 +402,24 @@
 .am-favorite-toast[data-kind="error"] .am-favorite-toast-icon{color:#e9a596;border-color:#e9a5966f}
 @media(max-width:900px){.am-favorite-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:11px 15px}}
 @media(prefers-reduced-motion:reduce){.am-favorite-toast{transition:none}}
+
+/* V4.19 — small contextual bookmark bubble, rather than a global toast. */
+.am-save-wrap{position:relative;display:inline-flex;flex:none;margin-left:auto;align-items:center}
+.am-save-wrap .am-save{margin-left:0}
+.am-save-hint{
+ position:absolute;z-index:12;left:50%;bottom:calc(100% + 7px);
+ transform:translate(-50%,3px);opacity:0;pointer-events:none;
+ padding:6px 9px;border:1px solid #8e6e496b;border-radius:6px;
+ background:#29231f;color:#f0d7b6;box-shadow:0 3px 12px #0005;
+ font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;
+ transition:opacity .14s ease,transform .14s ease;
+}
+.am-save-hint::after{
+ content:'';position:absolute;left:50%;top:100%;width:7px;height:7px;
+ background:#29231f;border-right:1px solid #8e6e496b;border-bottom:1px solid #8e6e496b;
+ transform:translate(-50%,-4px) rotate(45deg);
+}
+.am-save-hint.is-visible{transform:translate(-50%,0);opacity:1}
+.am-save-hint[data-kind="error"]{color:#e9a596}
+@media(max-width:420px){.am-save-hint{font-size:10px;padding:6px 8px;left:auto;right:-18px;transform:translateY(3px)}.am-save-hint.is-visible{transform:translateY(0)}.am-save-hint::after{left:auto;right:34px;transform:translate(50%,-4px) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.am-save-hint{transition:none}}
