@@ -264,3 +264,43 @@
  .am-local-home .am-location-edit{font-size:0;padding-left:5px}
  .am-local-home .am-location-edit::after{content:'›';font-size:15px}
 }
+
+/* V4.23 — compact, translucent location controls, without reducing legibility. */
+.am-local-home .am-feed-heading .am-location-strip{
+ width:max-content;max-width:100%;
+ border:1px solid rgba(151,123,98,.24);border-radius:6px;
+ background:rgba(30,26,24,.76);
+ -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+ box-shadow:inset 0 1px 0 #ffffff05;
+}
+.am-local-home .am-location-link{min-height:31px;padding:5px 8px;gap:6px}
+.am-local-home .am-location-link svg{width:15px;height:15px;color:#c9a477}
+.am-local-home .am-location-link span:nth-child(2){gap:3px 6px}
+.am-local-home .am-location-link b{color:#e8dfd5;font-weight:600}
+.am-local-home .am-location-link small{color:#bfb3a7}
+.am-local-home .am-location-edit{font-size:0;border-left:0;padding-left:4px;margin-left:0;color:#c7a781}
+.am-local-home .am-location-edit::after{content:'›';font-size:16px;line-height:1}
+.am-local-home .am-nearby-link{padding:5px 8px;border-left-color:#8f775336;font-weight:500;color:#d9b789}
+.am-local-home .am-nearby-link svg{width:13px;height:13px;margin-right:4px;color:#c9a477}
+.am-local-home .am-location-link:hover,.am-local-home .am-nearby-link:hover{background:#a67b4514}
+.am-local-home .am-feed-heading .am-workshop-demo-note{display:block;width:auto;padding:2px 0 4px;color:#a89b90;font-size:10px;line-height:1.2}
+@media(min-width:901px){
+ .am-local-home .am-feed-heading .am-workshop-demo-note{display:none}
+}
+@media(max-width:900px){
+ .am-local-home .am-feed-heading .am-location-strip{margin-bottom:3px!important}
+ .am-local-home .am-location-link,.am-local-home .am-nearby-link{min-height:40px}
+ .am-local-home .am-nearby-link{display:flex;align-items:center}
+}
+@media(max-width:520px){
+ .am-local-home .am-feed-heading .am-location-strip{width:max-content;margin:-7px 0 3px!important}
+ .am-local-home .am-location-link{flex:0 1 auto;padding:5px 8px;gap:6px}
+ .am-local-home .am-nearby-link{padding:5px 8px;gap:3px;font-size:11px}
+ .am-local-home .am-nearby-link svg{display:none}
+ .am-local-home .am-location-link b,.am-local-home .am-location-link small{font-size:12px}
+ .am-local-home .am-feed-heading .am-workshop-demo-note{margin-top:0}
+}
+@media(max-width:370px){
+ .am-local-home .am-location-link{padding:5px 6px;gap:5px}
+ .am-local-home .am-nearby-link{padding:5px 7px;font-size:10px}
+}
