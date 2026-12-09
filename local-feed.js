@@ -483,7 +483,7 @@ function guardOfferPage(id){
  if(!r)return;
  const title=$('.page-title p',main);if(title)title.textContent=r.title+' · '+r.car+' · '+r.district;
  const panel=$('section.panel',main);if(!panel)return;
- const inputs=$('input[type=number]',panel),text=$('textarea',panel),button=$('a.btn',panel);
+ const inputs=$$('input[type=number]',panel),text=$('textarea',panel),button=$('a.btn',panel);
  inputs.forEach(x=>{x.value='';x.min='0';x.step='1';x.required=true});if(inputs[1]){inputs[1].value='0';inputs[1].required=false}if(text){text.value='';text.placeholder='Условия, срок и что входит в работу';text.required=true}
  if(button){const preview=interactionButton('Предпросмотр предложения · демо','am-new-request');button.replaceWith(preview);const output=el('div','am-offer-preview');output.hidden=true;panel.append(output,a('request.html?id='+encodeURIComponent(r.id)+'#offers','am-open-request','Вернуться к заявке ›'));
  preview.addEventListener('click',()=>{if(!inputs.every(x=>x.reportValidity())||!text.reportValidity())return;output.hidden=false;output.replaceChildren(el('h2','','Предпросмотр предложения'),el('strong','',((Number(inputs[0].value)||0)+(Number(inputs[1].value)||0)).toLocaleString('ru-RU')+' ₽'),el('p','',text.value),el('p','am-picker-note','Не опубликовано. Реальная отправка требует авторизации и серверной части.'))})}
