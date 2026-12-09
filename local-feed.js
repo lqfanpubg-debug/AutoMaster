@@ -185,6 +185,19 @@ function nearbyMasters(l){
 function topicButtons(target,callback){
  topics.forEach(t=>{const b=el('button','am-topic', '# '+t);b.type='button';b.dataset.topic=t;b.addEventListener('click',()=>callback(t));target.append(b)});
 }
+// V4.18 — shared, non-blocking confirmation for bookmark actions.
+let favoriteToast=null,favoriteToastTimer=0;
+function favoriteNotice(message,kind='success'){
+ if(!favoriteToast){
+  favoriteToast=el('div','am-favorite-toast');favoriteToast.setAttribute('role','status');favoriteToast.setAttribute('aria-live','polite');favoriteToast.setAttribute('aria-atomic','true');
+  const mark=el('span','am-favorite-toast-icon');mark.setAttribute('aria-hidden','true');
+  favoriteToast.append(mark,el('span','am-favorite-toast-text'));document.body.append(favoriteToast);
+ }
+ favoriteToast.dataset.kind=kind;favoriteToast.firstElementChild.textContent=kind==='error'?'!':'✓';
+ favoriteToast.lastElementChild.textContent=message;favoriteToast.classList.add('is-visible');
+ clearTimeout(favoriteToastTimer);
+ favoriteToastTimer=setTimeout(()=>{favoriteToast.classList.remove('is-visible');favoriteToast.lastElementChild.textContent=''},2800);
+}
 function mountFeed(container,{heading=false}={}){
  const feed=container,search=$('#am-feed-search'),category=$('#am-feed-category'),carFilter=$('#am-feed-car'),sort=$('#am-feed-sort'),count=$('#am-feed-count'),more=$('#am-load-more'),end=$('#am-feed-end'),reset=$('#am-reset-filter'),sentinel=$('#am-feed-sentinel');
  if(!feed||!search||!category||!sort||!count||!more||!end)return;
@@ -210,7 +223,7 @@ function mountFeed(container,{heading=false}={}){
    copy.append(title,requestMetadata(r),el('p','',r.description));body.append(copy);
    const picture=feedAttachment(r,href);if(picture)body.append(picture);main.append(body);
    const footer=el('div','am-request-footer'),comments=a(base+'request.html?id='+encodeURIComponent(r.id)+'#comments','am-count',r.comments+' '+plural(r.comments,'комментарий','комментария','комментариев')),offers=a(base+'request.html?id='+encodeURIComponent(r.id)+'#offers','am-count',r.offers+' '+plural(r.offers,'предложение','предложения','предложений'));
-   const save=el('button','am-save');save.type='button';save.setAttribute('aria-label','Сохранить заявку');save.setAttribute('aria-pressed',String(saved.has(r.id)));save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{saved.has(r.id)?saved.delete(r.id):saved.add(r.id);write('am-saved-requests-v44',[...saved]);save.setAttribute('aria-pressed',String(saved.has(r.id)))});
+   const save=el('button','am-save');save.type='button';function syncSave(){const active=saved.has(r.id),label=active?'Удалить из избранного':'Добавить в избранное';save.setAttribute('aria-pressed',String(active));save.setAttribute('aria-label',label);save.title=label}syncSave();save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{const wasSaved=saved.has(r.id);wasSaved?saved.delete(r.id):saved.add(r.id);if(!write('am-saved-requests-v44',[...saved])){wasSaved?saved.add(r.id):saved.delete(r.id);favoriteNotice('Не удалось изменить избранное','error');return}syncSave();favoriteNotice(wasSaved?'Удалено из избранного':'Добавлено в избранное')});
    comments.prepend(iconGraphic('chat'));offers.prepend(iconGraphic('offer'));footer.append(comments,offers,save,a(base+'request.html?id='+encodeURIComponent(r.id),'am-open-request','Открыть ›'));card.append(top,main,footer);return card;
  };
  function plural(n,one,few,many){return n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many}
@@ -580,7 +593,7 @@ if(page==='saved'){
   for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
   if(title)$('p',title).textContent='Заявки, которые вы сохранили на этом устройстве.';
   const selected=new Set(read('am-saved-requests-v44',[])),list=el('div','am-catalog-list');
-  function render(){list.replaceChildren();const items=rows.filter(r=>selected.has(r.id));if(!items.length)list.append(el('p','panel','Вы ещё не сохранили ни одной заявки.'));items.forEach(r=>{const card=el('article','am-catalog-card');card.append(requestMetadata(r),a('request.html?id='+r.id,'am-catalog-info',r.title),el('p','am-picker-note',r.car+' · '+r.city+' · '+r.district));const remove=el('button','am-text-button','Удалить из избранного');remove.type='button';remove.addEventListener('click',()=>{selected.delete(r.id);write('am-saved-requests-v44',[...selected]);render()});card.append(remove);list.append(card)})}
+  function render(){list.replaceChildren();const items=rows.filter(r=>selected.has(r.id));if(!items.length)list.append(el('p','panel','Вы ещё не сохранили ни одной заявки.'));items.forEach(r=>{const card=el('article','am-catalog-card');card.append(requestMetadata(r),a('request.html?id='+r.id,'am-catalog-info',r.title),el('p','am-picker-note',r.car+' · '+r.city+' · '+r.district));const remove=el('button','am-text-button','Удалить из избранного');remove.type='button';remove.addEventListener('click',()=>{selected.delete(r.id);if(!write('am-saved-requests-v44',[...selected])){selected.add(r.id);favoriteNotice('Не удалось удалить заявку','error');return}render();favoriteNotice('Удалено из избранного')});card.append(remove);list.append(card)})}
   main.insertBefore(list,footer||null);render();
  }
 }

@@ -386,3 +386,19 @@
  .am-local-home #am-request-feed .am-category-icon .am-inline-icon,
  .am-local-home #am-request-feed .am-status-lamp{animation:none}
 }
+
+/* V4.18 — discreet confirmation of saving / removing a bookmark. */
+.am-favorite-toast{
+ position:fixed;z-index:500;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));
+ display:flex;align-items:center;gap:10px;max-width:calc(100% - 28px);width:max-content;
+ padding:12px 17px;border-radius:10px;border:1px solid #97704282;
+ background:#29231f;color:#f1dfca;box-shadow:0 6px 24px #0007;
+ font-size:13px;font-weight:600;line-height:1.35;
+ opacity:0;transform:translate(-50%,8px);pointer-events:none;
+ transition:opacity .18s ease,transform .18s ease;
+}
+.am-favorite-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.am-favorite-toast-icon{display:grid;place-items:center;flex:none;width:20px;height:20px;border:1px solid #c693546f;border-radius:5px;color:#edb777;background:#a77b4720;font-size:13px}
+.am-favorite-toast[data-kind="error"] .am-favorite-toast-icon{color:#e9a596;border-color:#e9a5966f}
+@media(max-width:900px){.am-favorite-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:11px 15px}}
+@media(prefers-reduced-motion:reduce){.am-favorite-toast{transition:none}}
