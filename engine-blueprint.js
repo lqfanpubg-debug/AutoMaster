@@ -1,11 +1,11 @@
-/* AutoMaster V4.16 — projected longitudinal section of an inline four.
+/* AutoMaster V4.17 — projected longitudinal section of an inline four.
    Crank, wrist pins and rods share a true transverse crank plane. Timing drive
    uses 2:1 sprockets and a continuous belt path. Not a service manual. */
 (() => {
 'use strict';
 const svg=document.getElementById('am-engine-blueprint');if(!svg)return;
 
-const X=[43,123,203,283], Y=30, Z=170,R=18,L=59,TX=360,TOP=25,BR=15,TR=30;
+const X=[43,123,203,283], Y=30, Z=170,R=18,L=51,TX=360,TOP=25,BR=15,TR=30;
 const P=(x,y,z)=>[48+x+.68*y,48+z-.27*y+.047*x];
 const F=n=>Number(n.toFixed(2)),pt=p=>p.map(F).join(' '),m=(a,close=false)=>'M'+a.map(pt).join('L')+(close?'Z':'');
 const plane=(x,coords,close=true)=>m(coords.map(([y,z])=>P(x,y,z)),close);
@@ -87,19 +87,19 @@ function fixed(){
 function pistonShape(){
  // Upright cylindrical piston. Horizontal crown and ring ellipses deliberately
  // avoid the oblique shear of the cutaway's perspective; translation only.
- const rx=24,ry=8.2,top=-23,bottom=15;
+ const rx=24,ry=8.2,top=-20,bottom=8;
  const arc=(y)=>'M-'+rx+' '+y+'A'+rx+' '+ry+' 0 0 0 '+rx+' '+y;
  const oval=(y,xr,yr,attrs)=>'<ellipse cx="0" cy="'+y+'" rx="'+xr+'" ry="'+yr+'" '+attrs+'/>';
  let s=path('M-'+rx+' '+top+'V'+bottom+'A'+rx+' '+ry+' 0 0 0 '+rx+' '+bottom+'V'+top+'Z','fill="#221b13" stroke="#d3b789" stroke-width="1.1"');
  // Rounded machined crown and three concentric ring grooves.
  s+=oval(top,rx,ry,'fill="#1d1811" stroke="#d7bb8a" stroke-width="1.15"');
  s+=oval(top,19.5,6.1,'stroke="#b29870" stroke-opacity=".66" stroke-width=".7"');
- for(const y of [-19,-16,-13])s+=path(arc(y),'stroke="#d7bd91" stroke-width=".9"');
+ for(const y of [-18,-15.5,-13])s+=path(arc(y),'stroke="#d7bd91" stroke-width=".9"');
  // Wrist pin / skirt opening stays centered on the rod's upper pivot.
- s+=path('M-8 9V2Q-8 -5 0 -5Q8 -5 8 2V9','stroke="#a98c65" stroke-opacity=".8" stroke-width=".75"');
+ s+=path('M-8 6V2Q-8 -5 0 -5Q8 -5 8 2V6','stroke="#a98c65" stroke-opacity=".8" stroke-width=".75"');
  s+=oval(0,5.1,5.1,'fill="#1b1610" stroke="#e0c397" stroke-width="1"');
  s+=oval(0,2.7,2.7,'stroke="#bda37b" stroke-width=".65"');
- s+=path('M-20 1V11M20 1V11','stroke="#ae936d" stroke-opacity=".55" stroke-width=".7"');
+ s+=path('M-20 1V6M20 1V6','stroke="#ae936d" stroke-opacity=".55" stroke-width=".7"');
  return s;
 }
 const rotated=(y,z,a)=>[y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];
