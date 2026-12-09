@@ -158,7 +158,7 @@ function feedAttachment(r,href){
  return figure;
 }
 function fullGallery(r){const photos=attachments(r);if(!photos.length)return null;const gallery=el('div','am-draft-gallery');photos.forEach(p=>{const f=mediaPhoto(p,{detail:true});if(f)gallery.append(f)});return gallery}
-function starRating(p){const rating=el('span','am-star-rating');rating.append(el('span','am-star','★'),el('b','',p.rating.replace('.',',')),el('small','','· '+p.count+' отзывов'));return rating}
+function starRating(p){const rating=el('span','am-star-rating');rating.append(el('span','am-star','★'),el('b','',p.rating.replace('.',',')),el('small','','· '+p.count+' '+ruWord(p.count,'отзыв','отзыва','отзывов')));return rating}
 function mountEngine(){
  const video=$('video[data-am-engine]');if(!video)return;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');let visible=false,failed=false,pending=false;
@@ -367,6 +367,7 @@ function mountCatalog(){
  sel.addEventListener('change',render);render();
 }
 // V4.11 — public conversation and role-aware offers; every identity and price is fictional.
+function ruWord(n,one,few,many){const a=Math.abs(n)%100,b=a%10;return a>=11&&a<=14?many:b===1?one:b>=2&&b<=4?few:many}
 const canOffer=()=>['mechanic','sto'].includes(role());
 const legacyRequest={id:'legacy',city:'Москва',district:'Центр',lat:55.752,lon:37.618,category:'Трансмиссия',title:'Замена сцепления',description:'Требуется замена сцепления. Запчасти имеются (комплект). Интересует стоимость работы и ближайшие свободные даты.',car:'Ford Focus III · 2013 · 1.6 МКПП',photos:[{file:'focus.webp',caption:'Демо-вложение',source:'demo'}],author:'Дмитрий К.',minutes:32,comments:4,offers:3};
 const findRequest=id=>id==='legacy'||!id?legacyRequest:rows.find(x=>x.id===id);
@@ -391,7 +392,7 @@ function mountRequestDetail(id){
  details.append(authorBlock,requestMetadata(r),el('p','am-request-description',r.description));
  const gallery=fullGallery(r);if(gallery){gallery.classList.add('am-request-gallery');details.append(el('h2','am-detail-subtitle','Фотографии'),gallery)}
  const nav=el('div','am-request-jump');
- for(const [hash,icon,label] of [['offers','offer',r.offers+' предложений'],['comments','chat',r.comments+' комментариев']]){const link=a('#'+hash,'am-thread-action');link.append(iconGraphic(icon),el('span','',label));nav.append(link)}
+ for(const [hash,icon,label] of [['offers','offer',r.offers+' '+ruWord(r.offers,'предложение','предложения','предложений')],['comments','chat',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев')]]){const link=a('#'+hash,'am-thread-action');link.append(iconGraphic(icon),el('span','',label));nav.append(link)}
  details.append(nav);
  const localProviders=providers.filter(p=>p.city===r.city).sort((a,b)=>Number(b.category===r.category)-Number(a.category===r.category)||distance(r,a)-distance(r,b));
  const offers=el('section','panel am-detail am-offers-section');offers.id='offers';
@@ -427,11 +428,11 @@ function mountRequestDetail(id){
  function setReply(name,id){target=id;replyLabel.textContent='Ответ для '+name;replyNotice.hidden=false;field.focus();composer.scrollIntoView({block:'nearest',behavior:'smooth'})}
  cancel.addEventListener('click',()=>{target=null;replyNotice.hidden=true});
  const sampleText=r.category==='ТО'&&r.title==='Замена масла и фильтров'?[
- 'Масло и масляный фильтр уже есть? Уточните, пожалуйста, объём двигателя и допуск масла.',
+ 'Уточните, пожалуйста, объём двигателя и допуск масла. Прокладку сливной пробки тоже купили?',
  'Да, расходники уже куплены. Хотелось бы приехать в ближайшие дни.',
  'Проверьте, чтобы фильтр подходил именно к вашей модификации двигателя. Прокладку сливной пробки тоже лучше иметь заранее.',
  'Если масло куплено самостоятельно, лучше сверить допуск и объём с документацией по мотору.',
- 'Могу посмотреть комплектность расходников перед работой. Условия оставил в предложениях.',
+ 'Могу посмотреть комплектность расходников перед работой и уточнить условия.',
  'Хорошо, спасибо за уточнение. Время визита обсудим после выбора предложения.',
  'На моей машине при обслуживании также проверяли уровень после запуска двигателя.',
  'Можно совместить с обычным осмотром на наличие подтёков, только по согласованию.',
@@ -453,7 +454,7 @@ function mountRequestDetail(id){
   let node=el('article','am-thread-comment'+(replyTo?' am-thread-reply':'')),av=el('span','am-community-avatar'+(kind==='mechanic'||kind==='sto'?' am-provider-avatar':''),kind==='sto'?'СТО':initials(name)),content=el('div','am-thread-content'),top=el('div','am-person-line');
   top.append(p?a(providerURL(p),'am-person-link',name):el('b','',name),roleTag(kind==='author'?'Автор заявки':kind==='mechanic'?'Мастер':kind==='sto'?'СТО':kind==='admin'?'Администратор':'Автовладелец',kind));
   const meta=el('div','am-thread-meta');meta.append(el('small','',minutes===0?'Только что':formatTime(minutes)));if(p)meta.append(reputation(p));else if(kind==='author')meta.append(reputation(personRating(r.author)));
-  content.append(top,meta);if(replyTo)content.append(el('small','am-context-reply','↳ В ответ на '+replyTo));
+  content.append(top,meta);if(replyTo)content.append(el('small','am-context-reply','В ответ на '+replyTo));
   content.append(el('p','am-comment-text',text));const actions=el('div','am-thread-actions'),useful=interactionButton('♡ Полезно'+(helpful?' · '+helpful:'')),reply=interactionButton('Ответить');useful.setAttribute('aria-pressed','false');
   useful.addEventListener('click',()=>{const on=useful.getAttribute('aria-pressed')!=='true';useful.setAttribute('aria-pressed',String(on));useful.textContent=(on?'♥':'♡')+' Полезно'+(helpful+Number(on)?' · '+(helpful+Number(on)):'')});
   reply.addEventListener('click',()=>setReply(name,id));actions.append(useful,reply);content.append(actions);node.append(av,content);node.dataset.commentId=id;thread.append(node);return node
