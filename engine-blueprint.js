@@ -1,4 +1,4 @@
-/* AutoMaster V4.15 — projected longitudinal section of an inline four.
+/* AutoMaster V4.16 — projected longitudinal section of an inline four.
    Crank, wrist pins and rods share a true transverse crank plane. Timing drive
    uses 2:1 sprockets and a continuous belt path. Not a service manual. */
 (() => {
@@ -85,19 +85,21 @@ function fixed(){
  s+='</g>';return s;
 }
 function pistonShape(){
- const r=22,z0=-18,z1=13;
- const a=ring(0,0,z0,r,'z',0,2*Math.PI,48),b=ring(0,0,z1,r,'z',0,2*Math.PI,48);
- // The near curved wall between the left and right tangencies.
- const nearA=ring(0,0,z0,r,'z',.597+Math.PI,.597+2*Math.PI,24),nearB=ring(0,0,z1,r,'z',.597+Math.PI,.597+2*Math.PI,24);
- const origin=P(0,0,0),rel=p=>[p[0]-origin[0],p[1]-origin[1]];
- let s=path(m([...nearA,...nearB.slice().reverse()].map(rel),true),'fill="#221b13" stroke="#d3b789" stroke-width="1.1"');
- s+=path(m(a.map(rel),true),'fill="#1d1811" stroke="#d7bb8a" stroke-width="1.15"');
- s+=path(m(ring(0,0,z0,18.3,'z',0,2*Math.PI,40).map(rel),true),fine);
- for(const z of [-14,-11,-7])s+=path(m(ring(0,0,z,r,'z',.597+Math.PI,.597+2*Math.PI,30).map(rel)),'stroke="#d7bd91" stroke-width=".85"');
- s+=path(m(b.map(rel),true),'stroke-opacity=".55"');
- // A small cutaway of the skirt showing the wrist pin rather than a floating round symbol.
- s+=path(m([[-9,-1],[9,-1],[9,9],[-9,9]].map(([x,z])=>[x,z+4]),true),'fill="#15120f" stroke="#a98c65" stroke-width=".75"');
- s+=path(m(ring(0,0,0,5,'x',0,2*Math.PI,24).map(rel),true),'fill="#1c1711" stroke="#e0c397"');
+ // Upright cylindrical piston. Horizontal crown and ring ellipses deliberately
+ // avoid the oblique shear of the cutaway's perspective; translation only.
+ const rx=24,ry=8.2,top=-23,bottom=15;
+ const arc=(y)=>'M-'+rx+' '+y+'A'+rx+' '+ry+' 0 0 0 '+rx+' '+y;
+ const oval=(y,xr,yr,attrs)=>'<ellipse cx="0" cy="'+y+'" rx="'+xr+'" ry="'+yr+'" '+attrs+'/>';
+ let s=path('M-'+rx+' '+top+'V'+bottom+'A'+rx+' '+ry+' 0 0 0 '+rx+' '+bottom+'V'+top+'Z','fill="#221b13" stroke="#d3b789" stroke-width="1.1"');
+ // Rounded machined crown and three concentric ring grooves.
+ s+=oval(top,rx,ry,'fill="#1d1811" stroke="#d7bb8a" stroke-width="1.15"');
+ s+=oval(top,19.5,6.1,'stroke="#b29870" stroke-opacity=".66" stroke-width=".7"');
+ for(const y of [-19,-16,-13])s+=path(arc(y),'stroke="#d7bd91" stroke-width=".9"');
+ // Wrist pin / skirt opening stays centered on the rod's upper pivot.
+ s+=path('M-8 9V2Q-8 -5 0 -5Q8 -5 8 2V9','stroke="#a98c65" stroke-opacity=".8" stroke-width=".75"');
+ s+=oval(0,5.1,5.1,'fill="#1b1610" stroke="#e0c397" stroke-width="1"');
+ s+=oval(0,2.7,2.7,'stroke="#bda37b" stroke-width=".65"');
+ s+=path('M-20 1V11M20 1V11','stroke="#ae936d" stroke-opacity=".55" stroke-width=".7"');
  return s;
 }
 const rotated=(y,z,a)=>[y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];
