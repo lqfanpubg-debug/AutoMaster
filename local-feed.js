@@ -576,8 +576,8 @@ if(page==='saved'){
  }
 }
 const params=new URLSearchParams(location.search);
-if(page==='request'&&params.has('id'))mountRequestDetail(params.get('id'));
-if(page==='request'&&!params.has('id')&&!canOffer())$('main a[href="offer.html"]').forEach(x=>x.remove());
+if(page==='request'&&!params.has('photoDraft'))mountRequestDetail(params.get('id'));
+if(['request','diagnostic','my-orders'].includes(page)&&!canOffer())$$('main a[href^="offer.html"]').forEach(x=>x.remove());
 if(page==='offer')guardOfferPage(params.get('id'));
 if(['request','diagnostic','service'].includes(page)&&params.has('photoDraft'))mountPhotoDraft();
 if(['mechanic','sto','service'].includes(page)&&params.has('pid'))mountProviderDetail(params.get('pid'));
