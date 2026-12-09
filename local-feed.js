@@ -175,11 +175,11 @@ function mountEngine(){
  document.addEventListener('visibilitychange',update);motion.addEventListener('change',update);
 }
 function nearbyMasters(l){
- const ps=localRows(providers,l).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.rating)-Number(a.rating)).slice(0,3);
+ const ps=localRows(providers,l).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.rating)-Number(a.rating)).slice(0,5);
  const rail=el('aside','am-nearby-masters'),section=el('section','am-masters-card'),title=el('h2','','Мастера рядом');
  section.append(title,el('p','am-masters-sub','Исполнители в выбранном районе'));
  if(!ps.length)section.append(el('p','am-masters-sub','Пока нет исполнителей в этой области.'));
- for(const p of ps){const row=a(base+(p.type==='СТО'?'sto':'mechanic')+'.html?pid='+p.id,'am-master-row');const avatar=el('span','am-master-avatar',p.type==='СТО'?'СТО':p.name.split(' ').pop().slice(0,1));const info=el('div','am-master-short');info.append(el('b','',p.name),starRating(p),el('small','',p.district+(p.km===null?'':' · ≈ '+distText(p.km))));row.append(avatar,info);section.append(row)}
+ for(const [i,p] of ps.entries()){const row=a(base+(p.type==='СТО'?'sto':'mechanic')+'.html?pid='+p.id,'am-master-row');const avatar=el('span','am-master-avatar',p.type==='СТО'?'СТО':'');if(p.type!=='СТО'){avatar.classList.add('am-workshop-portrait');avatar.style.setProperty('--am-portrait-index',String(i%5))}avatar.setAttribute('aria-hidden','true');const info=el('div','am-master-short');info.append(el('b','',p.name),el('small','am-master-specialty',p.category),starRating(p),el('small','',p.district+(p.km===null?'':' · ≈ '+distText(p.km))));row.append(avatar,info);section.append(row)}
  section.append(a(base+'mechanics.html','am-masters-all','Все мастера и СТО ›'),el('p','am-masters-demo','Демонстрационные рейтинги'));rail.append(section);return rail;
 }
 function topicButtons(target,callback){
@@ -260,8 +260,8 @@ function mountFeed(container,{heading=false}={}){
  reset?.addEventListener('click',()=>{search.value='';category.value='';if(carFilter)carFilter.value='';sort.value='near';render()});
  const pick=t=>{category.value=t;render();$('#am-feed-count')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
  if(home){
-  mountEngine();const layout=$('.am-desktop-home .layout');if(layout)layout.append(nearbyMasters(l));
-  const rail=$('.am-desktop-rail');if(rail){const section=el('section','am-rail-topics'),h=el('h2','','Популярные темы'),items=el('div','am-topic-list');section.append(h,items);topicButtons(items,pick);const moreRail=$('.am-rail-more',rail);rail.insertBefore(section,moreRail||null)}
+  const layout=$('.am-desktop-home .layout')||$('.layout');if(layout){const heading=$('.am-feed-heading',layout),main=$('.am-local-main',layout);if(heading&&main)layout.insertBefore(heading,main);layout.append(nearbyMasters(l))}
+  const rail=$('.am-desktop-rail');if(rail){const section=el('section','am-rail-topics'),h=el('h2','','Популярные темы'),items=el('div','am-topic-list');section.append(h,items);topicButtons(items,pick);const moreRail=$('.am-rail-more',rail);rail.insertBefore(section,$('.am-desktop-role',rail)||moreRail||null)}
   $$('[data-am-topics]').forEach(x=>topicButtons(x,pick));
   const sf=$('#search-form'),sd=$('#search-dialog'),sq=$('#search');
   if(sf&&sq){sf.addEventListener('submit',e=>{e.preventDefault();search.value=sq.value;render();sd.close();search.focus()});$('.close',sd)?.addEventListener('click',()=>sd.close())}
