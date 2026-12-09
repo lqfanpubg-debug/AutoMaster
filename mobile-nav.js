@@ -51,7 +51,7 @@
     section('Помощь',[['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация']])+
     '<p class="am-role-note">Демонстрационные кабинеты. Роли не являются реальной авторизацией.</p>'+section('Для проверки шаблона',[['directory','Все страницы проекта']]);
   document.body.append(nav,sheet);
-  sheet.querySelector('#am-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(next)location.href=url(next.dashboard)});
+  sheet.querySelector('#am-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
   const trigger=nav.querySelector('button');
   trigger.setAttribute('aria-expanded','false');
   trigger.addEventListener('click',()=>{sheet.showModal();trigger.setAttribute('aria-expanded','true')});
@@ -85,7 +85,7 @@
       (active==='cabinet'?'<nav class="am-rail-sub" aria-label="Разделы кабинета"><div class="am-rail-caption">Личный кабинет</div>'+deskSub(current.links.filter(([p])=>p!==current.dashboard))+'</nav>':'')+
       '<details class="am-rail-more"'+(['help','about','directory','login','mechanic-join','discussion'].includes(page)?' open':'')+'><summary>Дополнительно</summary><nav aria-label="Дополнительные разделы" class="am-rail-sub">'+deskSub([['discussion','Обсуждения'],['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация'],['mechanic-join','Стать мастером'],['directory','Все экраны проекта']])+'</nav></details>'+
       '<p class="am-desktop-demo-note">Демо-версия · данные вымышлены</p>';
-    rail.querySelector('#am-desktop-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(next)location.href=url(next.dashboard)});
+    rail.querySelector('#am-desktop-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
     layout.before(shell);shell.append(rail,workspace);
     if(home){
       const hero=document.querySelector('.hero');if(hero)workspace.append(hero);

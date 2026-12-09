@@ -241,3 +241,89 @@
  .am-feed-heading .am-location-strip{margin-top:5px}
 }
 @media(max-width:370px){.am-local-home .am-feed-title>div:first-child{max-width:82%}.am-local-home .am-engine-motion{opacity:.55}}
+
+/* V4.11 — request detail: calm social thread and comparable offers. */
+.am-request-page{gap:14px;min-width:0}
+.am-request-page .am-detail{padding:clamp(16px,2vw,24px);gap:17px}
+.am-request-page .am-request-overview{gap:16px}
+.am-request-author,.am-offer-top{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.am-community-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:#f4d8b3;font-size:14px;font-weight:700;background:linear-gradient(145deg,#544330,#302821);border:1px solid #b18b5c40}
+.am-provider-avatar{border-radius:11px;background:linear-gradient(145deg,#524233,#2b2521);color:#f5ce92}
+.am-person-info{display:grid;gap:4px;flex:1;min-width:0;align-content:start}
+.am-person-line{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;min-width:0;line-height:1.35}
+.am-person-line b,.am-person-link{font-size:14px;font-weight:700;color:#f2eae2;overflow-wrap:anywhere}
+.am-person-link:hover{color:#ffcb83}
+.am-person-tag{font-size:10px;font-weight:650;line-height:1.35;padding:3px 6px;border-radius:5px;border:1px solid #ffffff16;background:#ffffff08;color:#bfb5ad;white-space:nowrap}
+.am-person-mechanic,.am-person-sto{border-color:#b4874b4d;background:#99703c24;color:#eac48e}
+.am-person-author{border-color:#8caf9a4f;background:#668b6f20;color:#bad7c3}
+.am-person-admin{border-color:#9c9caf66;background:#9292af1c;color:#c7c7da}
+.am-request-author .am-request-state{margin-left:auto;align-self:start}
+.am-request-description{font-size:15px;line-height:1.55;color:#e1dad3}
+.am-request-page .am-request-gallery{max-width:500px;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.am-request-page .am-request-gallery .am-photo-detail{width:100%;max-width:100%;height:auto;aspect-ratio:16/10}
+.am-request-page .am-request-gallery:has(> :only-child){max-width:330px}
+.am-detail-subtitle{font-size:14px!important;color:#c7bcb1}
+.am-request-jump{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid #ffffff14;padding-top:12px}
+.am-request-jump .am-thread-action{display:flex;align-items:center;gap:5px}
+.am-section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.am-section-heading h2{margin:4px 0!important;font-size:21px}
+.am-section-heading .am-kicker{text-transform:uppercase;letter-spacing:.07em;color:#d4a976;font-size:10px}
+.am-section-count{min-width:29px;height:29px;padding:4px 9px;display:grid;place-items:center;border:1px solid #b4874b36;border-radius:9px;background:#a6793820;color:#edc489;font-size:13px;font-weight:700}
+.am-offer-policy{font-size:12px;line-height:1.5;color:#b9ada2;border-left:2px solid #b2875055;padding-left:9px}
+.am-offer-list{display:grid;gap:10px;min-width:0}
+.am-offer-card{display:grid;gap:12px;background:linear-gradient(125deg,#2c2622,#201d1e 58%);border:1px solid #ffffff19;border-radius:12px;padding:15px;min-width:0}
+.am-offer-price{text-align:right;display:grid;gap:3px;flex:none}
+.am-offer-price small{font-size:10px;color:#c6b7a8}
+.am-offer-price strong{color:#f5ce91;font-size:clamp(18px,2vw,23px);line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.am-offer-copy{font-size:14px;line-height:1.5;color:#d9cfc5}
+.am-offer-meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:#beafa0;font-size:12px}
+.am-offer-meta span{background:#ffffff07;border:1px solid #ffffff13;border-radius:6px;padding:4px 7px}
+.am-offer-expand{border-top:1px solid #ffffff15;padding-top:10px;font-size:13px}
+.am-offer-expand summary{color:#eac18a;font-weight:650;cursor:pointer;width:fit-content}
+.am-offer-expand p{margin:8px 0 0;color:#d0c4b8;font-size:13px;line-height:1.45}
+.am-offers-section,.am-comments-section{scroll-margin-top:85px}
+.am-community-empty{padding:16px;border:1px dashed #ffffff22;border-radius:9px;color:#bcb0a5;font-size:13px}
+.am-discussion-thread{display:grid;min-width:0;gap:0}
+.am-thread-comment{display:flex;align-items:flex-start;gap:11px;padding:15px 0;border-top:1px solid #ffffff12;min-width:0}
+.am-thread-comment:first-child{border-top:0;padding-top:1px}
+.am-thread-comment .am-community-avatar{width:36px;height:36px;font-size:12px}
+.am-thread-content{flex:1;min-width:0;display:grid;gap:6px}
+.am-thread-meta{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap}
+.am-thread-meta>.am-star-rating{font-size:11px}.am-thread-meta>.am-star-rating .am-star{font-size:12px}
+.am-thread-meta>.am-star-rating small{font-size:10px}
+.am-thread-reply{margin-left:46px;padding-left:12px;border-left:2px solid #b8997036;border-top:none;background:linear-gradient(90deg,#c59d6810,transparent 65%)}
+.am-context-reply{font-size:11px;color:#baaa97}
+.am-comment-text{color:#e1d7ce;font-size:14px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.am-thread-actions{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+.am-thread-action{padding:4px 0;font-size:12px;color:#bfb0a2;text-align:left;background:none;border:0;cursor:pointer;font-weight:600}
+.am-thread-action:hover,.am-thread-action[aria-pressed=true]{color:#ffca83}
+.am-comment-composer{display:grid;gap:9px;min-width:0;border-top:1px solid #ffffff20;padding-top:15px}
+.am-comment-composer textarea{margin:0;width:100%;resize:vertical;min-height:84px;font:inherit;background:#161414;border:1px solid #ffffff20;border-radius:10px;padding:12px;color:#eee8e2}
+.am-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.am-composer-bottom .am-picker-note{flex:1;min-width:150px}
+.am-reply-notice{display:flex;justify-content:space-between;align-items:center;color:#e7c395;background:#b98c4b14;border-radius:7px;padding:7px 10px;font-size:12px}
+.am-offer-preview{margin:12px 0;padding:14px;border:1px solid #a87b494d;border-radius:10px;background:#a87b4917;display:grid;gap:9px}
+.am-offer-preview strong{font-size:24px;color:#f1c48b}
+@media(max-width:900px){
+ .am-request-page .am-detail{padding:14px;gap:13px}
+ .am-request-author,.am-offer-top{gap:9px}
+ .am-community-avatar{width:38px;height:38px;font-size:12px}
+ .am-offer-card{padding:12px;gap:10px}
+ .am-offer-price strong{font-size:18px}
+ .am-thread-comment{gap:9px;padding:13px 0}
+ .am-thread-comment .am-community-avatar{width:30px;height:30px;font-size:10px}
+ .am-thread-reply{margin-left:22px;padding-left:9px}
+ .am-comment-text,.am-offer-copy{font-size:13px}
+ .am-section-heading h2{font-size:19px}
+ .am-request-description{font-size:14px}
+ .am-offers-section,.am-comments-section{scroll-margin-top:70px}
+}
+@media(max-width:420px){
+ .am-offer-top{display:grid;grid-template-columns:34px minmax(0,1fr)}
+ .am-offer-top .am-community-avatar{width:34px;height:34px}
+ .am-offer-price{grid-column:2;text-align:left;justify-items:start;gap:2px}
+ .am-request-author{flex-wrap:wrap}.am-request-author .am-request-state{margin-left:47px}
+ .am-person-line{gap:4px 6px}
+ .am-thread-reply{margin-left:15px}
+ .am-composer-bottom .am-new-request{width:100%}
+}
