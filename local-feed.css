@@ -203,44 +203,39 @@
 /* V4.8 — a calm, readable open-request status on desktop and mobile. */
 @media (min-width:371px) and (max-width:900px){.am-request-state{font-size:11px;padding:5px 9px}}
 
-/* V4.10 — the existing 3D cutaway is laid into the feed's warm graphite backdrop. */
+/* V4.14 — live blueprint; independent text and drawing columns, no overlap. */
 .am-local-home .am-feed-title{
- position:relative;isolation:isolate;min-height:166px;overflow:hidden;align-items:center;gap:0;
- background:radial-gradient(ellipse at 79% 51%,#a1713d20 0%,#6e4a2410 29%,transparent 66%);
+ display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
+ align-items:center;gap:12px;min-height:166px;position:relative;
+ isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 82% 50%,#8c6b3f0b,transparent 58%);
 }
-.am-local-home .am-feed-title>div:first-child{position:relative;z-index:2;max-width:67%;padding:12px 0}
+.am-local-home .am-feed-title>div:first-child{position:relative;min-width:0;padding:12px 0;z-index:1}
 .am-local-home .am-engine-backdrop{
- pointer-events:none;position:absolute;z-index:0;right:-1%;top:0;bottom:0;
- width:min(62%,460px);overflow:hidden;background:none;
- mix-blend-mode:screen;
- -webkit-mask-image:radial-gradient(ellipse 75% 74% at 65% 50%,#000 29%,#000d 52%,#0007 70%,transparent 96%);
- mask-image:radial-gradient(ellipse 75% 74% at 65% 50%,#000 29%,#000d 52%,#0007 70%,transparent 96%);
+ min-width:0;position:relative;pointer-events:none;align-self:stretch;
+ display:flex;align-items:center;justify-content:center;overflow:hidden;
 }
-.am-local-home .am-engine-motion{
- position:absolute;right:0;top:50%;width:100%;height:auto;max-height:none;
- transform:translateY(-50%);object-fit:contain;display:block;
- opacity:.78;filter:grayscale(.52) sepia(.28) saturate(.85) brightness(.78) contrast(1.12);
- -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 88%,transparent 100%);
- mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 88%,transparent 100%);
-}
-.am-local-home .am-feed-title::after{
- content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
- background:linear-gradient(90deg,#100f1000 0%,#100f1040 42%,#100f1000 78%),
- linear-gradient(0deg,#100f10a0 0%,transparent 25%,transparent 78%,#100f1070 100%);
+.am-local-home .am-engine-blueprint{
+ display:block;width:100%;height:auto;max-height:210px;
+ opacity:.92;overflow:hidden;
 }
 .am-feed-heading .am-location-strip{margin-top:8px}
 @media(max-width:900px){
- .am-local-home .am-feed-title{min-height:112px;background:radial-gradient(ellipse at 84% 50%,#a1713d16,transparent 65%)}
- .am-local-home .am-feed-title>div:first-child{max-width:76%;padding:8px 0}
- .am-local-home .am-engine-backdrop{right:-10px;width:62%;top:0;bottom:0;
-  -webkit-mask-image:radial-gradient(ellipse 73% 80% at 72% 50%,#000 20%,#0009 48%,transparent 91%);
-  mask-image:radial-gradient(ellipse 73% 80% at 72% 50%,#000 20%,#0009 48%,transparent 91%);
- }
- .am-local-home .am-engine-motion{opacity:.63}
- .am-local-home .am-feed-title::after{background:linear-gradient(90deg,transparent 15%,#100f1060 58%,transparent 96%),linear-gradient(0deg,#100f1080,transparent 22%,transparent 80%,#100f1050)}
+ .am-local-home .am-feed-title{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;min-height:112px}
+ .am-local-home .am-feed-title>div:first-child{padding:8px 0}
+ .am-local-home .am-engine-blueprint{max-height:160px;opacity:.92}
  .am-feed-heading .am-location-strip{margin-top:5px}
 }
-@media(max-width:370px){.am-local-home .am-feed-title>div:first-child{max-width:82%}.am-local-home .am-engine-motion{opacity:.55}}
+@media(max-width:520px){
+ .am-local-home .am-feed-title{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:6px;min-height:132px}
+ .am-local-home .am-engine-blueprint{max-height:130px}
+}
+@media(max-width:355px){
+ .am-local-home .am-feed-title{grid-template-columns:minmax(0,1fr);gap:0}
+ .am-local-home .am-feed-title>div:first-child{padding:5px 0 0}
+ .am-local-home .am-engine-backdrop{justify-content:flex-end}
+ .am-local-home .am-engine-blueprint{width:75%;max-height:108px}
+}
 
 /* V4.11 — request detail: calm social thread and comparable offers. */
 .am-request-page{gap:14px;min-width:0}
