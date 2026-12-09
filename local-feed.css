@@ -203,7 +203,7 @@
 /* V4.8 — a calm, readable open-request status on desktop and mobile. */
 @media (min-width:371px) and (max-width:900px){.am-request-state{font-size:11px;padding:5px 9px}}
 
-/* V4.14 — live blueprint; independent text and drawing columns, no overlap. */
+/* V4.15 — spatial engine section; independent text and drawing columns. */
 .am-local-home .am-feed-title{
  display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
  align-items:center;gap:12px;min-height:166px;position:relative;
@@ -217,7 +217,7 @@
 }
 .am-local-home .am-engine-blueprint{
  display:block;width:100%;height:auto;max-height:210px;
- opacity:.92;overflow:hidden;
+ opacity:.94;overflow:hidden;
 }
 .am-feed-heading .am-location-strip{margin-top:8px}
 @media(max-width:900px){
