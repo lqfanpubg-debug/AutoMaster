@@ -106,20 +106,20 @@ function vehicleIcon(car){
 function iconGraphic(name){
  const paths={
  chat:'M4 5h16v12H9l-5 4z',offer:'M5 4h14v16H5z M8 8h8 M8 12h8',
- suspension:'M8 3h8 M12 3v3 M7 7h10l-10 4h10l-10 4h10 M12 16v5 M8 21h8',
- engine:'M3 9h3l3-4h7l3 4h3v9h-5l-2 2H8l-3-4H3z M10 2h5 M12 2v3 M1 10v5 M19 12h3',
- electric:'M13 2 5 14h6l-1 8 9-12h-6z',
- oil:'M3 10h4l3-3h5l4 4 3-1-3 5h-3l-2 4H5l-2-3z M9 4h5 M11 4v3 M2 12H1',
- gear:'M8 3v6h8V3 M12 9v12 M8 15h8 M5 3h6 M13 3h6 M9 21h6',
- brake:'M12 3a9 9 0 1 0 0 18 M12 3a9 9 0 0 1 0 18 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M18 5l3 3v8l-3 3',
- body:'M4 10l3-6h10l3 6v9H4z M4 10h16 M12 10v9 M6 14h3 M15 14h3',
- diagnostic:'M3 4h18v13H3z M6 11h3l2-4 3 6 2-2h2 M9 17v4 M15 17v4 M7 21h10',
+ suspension:'M9 2h6 M12 2v3 M7 5h10 M8 5v13h8V5 M8 7l8 3-8 3 8 3-8 2 M12 18v4 M9 22h6',
+ engine:'M2 9v8 M2 13h3 M5 10h3l3-4h6v3h3v3h3v6h-3v2H10l-5-5z M10 3h7 M13.5 3v3',
+ electric:'M3 7h18v13H3z M6 7V4h3v3 M15 7V4h3v3 M6 13h4 M14 13h4 M16 11v4',
+ oil:'M3 10h4l3-3h5l2 4 6-3-4 7-4 4H5l-2-3z M9 4h6 M12 4v3 M3 11H1v5h2 M21 17l-2 3a1.5 1.5 0 0 0 3 0z',
+ gear:'M10 2h4l.6 2.5 2 .8 2.2-1.3 2.2 2.2-1.3 2.2.8 2L23 11v3l-2.5.6-.8 2 1.3 2.2-2.2 2.2-2.2-1.3-2 .8L14 23h-4l-.6-2.5-2-.8-2.2 1.3L3 18.8l1.3-2.2-.8-2L1 14v-3l2.5-.6.8-2L3 6.2 5.2 4l2.2 1.3 2-.8z M12 8v5 M12 16v.1',
+ brake:'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z M4.5 5a10 10 0 0 0 0 14 M19.5 5a10 10 0 0 1 0 14 M12 8.5v4.5 M12 15.5v.1',
+ body:'M8 3h8l2 5v13H6V8z M6 8h12 M6 16h12 M8 3l2 5 M16 3l-2 5 M6 9 2 12v5l4-2 M18 9l4 3v5l-4-2',
+ diagnostic:'M14 3a5 5 0 0 0-6 6L3 15a3 3 0 0 0 4 4l6-6a5 5 0 0 0 6-6l-3 3-4-4z M17 17h5 M19.5 14.5v5',
  service:'M14 4a5 5 0 0 0-6 6L3 15a3 3 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-4-4z',
  photo:'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8h.1'
  };
  const x=el('span','am-inline-icon');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.service)+'"/></svg>';return x;
 }
-function categoryBadge(category){const tag=el('span','am-category am-category-icon');tag.append(iconGraphic(workIcons[category]||'service'),el('span','',category));return tag}
+function categoryBadge(category){const name=workIcons[category]||'service',tag=el('span','am-category am-category-icon');tag.dataset.workIcon=name;tag.append(iconGraphic(name),el('span','',category));return tag}
 // Filled side profiles with negative-space glazing and separate wheels.
 const vehicleProfiles={
  car:{
@@ -189,6 +189,15 @@ function mountFeed(container,{heading=false}={}){
  const feed=container,search=$('#am-feed-search'),category=$('#am-feed-category'),carFilter=$('#am-feed-car'),sort=$('#am-feed-sort'),count=$('#am-feed-count'),more=$('#am-load-more'),end=$('#am-feed-end'),reset=$('#am-reset-filter'),sentinel=$('#am-feed-sentinel');
  if(!feed||!search||!category||!sort||!count||!more||!end)return;
  const l=loc();let limit=20,result=[],observer=null;
+ const motionButton=$('#am-feed-motion');
+ if(motionButton){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let enabled=read('am-feed-motion-v412','on')!=='off';
+  function updateMotion(){const active=enabled&&!reduced.matches;feed.classList.toggle('am-feed-no-motion',!active);motionButton.setAttribute('aria-pressed',String(active));motionButton.textContent=active?'Индикация: вкл.':'Индикация: выкл.';motionButton.disabled=reduced.matches}
+  motionButton.addEventListener('click',()=>{enabled=!enabled;write('am-feed-motion-v412',enabled?'on':'off');updateMotion()});
+  reduced.addEventListener?.('change',updateMotion);updateMotion();
+ }
+
  const saved=new Set(read('am-saved-requests-v44',[]));
  for(const t of topics)category.add(new Option(t,t));if(carFilter)[...new Set(cars.map(c=>c.split(' · ')[0]))].sort((a,b)=>a.localeCompare(b,'ru')).forEach(c=>carFilter.add(new Option(c,c)));
  const card=r=>{
