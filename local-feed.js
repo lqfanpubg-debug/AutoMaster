@@ -204,7 +204,7 @@ function mountFeed(container,{heading=false}={}){
    const card=el('article','am-request-card');card.dataset.id=r.id;
    const top=el('div','am-request-top'),av=el('span','am-initials',r.author.split(' ').map(s=>s[0]).join(''));av.setAttribute('aria-hidden','true');
    const author=el('div','am-author'),nm=el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+r.district+(r.km===null?'':' · ≈ '+distText(r.km))));
-   const status=el('span','am-request-state','Ищет мастера');top.append(av,author,status);
+   const status=el('span','am-request-state');if(document.body.classList.contains('am-local-home')){const lamp=el('span','am-status-lamp');lamp.append(iconGraphic('service'),el('span','','Ищет мастера'));status.append(lamp)}else status.textContent='Ищет мастера';top.append(av,author,status);
    const main=el('div','am-request-content'),title=el('h2',''),href=base+'request.html?id='+encodeURIComponent(r.id);
    title.append(a(href,'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');
    copy.append(title,requestMetadata(r),el('p','',r.description));body.append(copy);
