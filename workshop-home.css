@@ -304,3 +304,11 @@
  .am-local-home .am-location-link{padding:5px 6px;gap:5px}
  .am-local-home .am-nearby-link{padding:5px 7px;font-size:10px}
 }
+
+/* V4.24 — single location control on the homepage, in the hero only. */
+.am-local-home header .am-header-region,
+.am-local-home header .head-actions .region,
+.am-local-home header .am-mobile-head a[aria-label="Выбрать регион"]{display:none!important}
+@media(min-width:901px){
+ .am-local-home header .head-actions{margin-left:auto;justify-content:flex-end;flex:0 1 auto}
+}
