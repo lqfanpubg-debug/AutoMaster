@@ -312,3 +312,10 @@
 @media(min-width:901px){
  .am-local-home header .head-actions{margin-left:auto;justify-content:flex-end;flex:0 1 auto}
 }
+
+/* Workshop palette for the shared mobile cabinet, including the home and catalogue. */
+.am-local-home .am-cabinet[open],.am-local-home .am-cabinet .am-sheet-head{background:#211d1b;border-color:#8b705046}
+.am-local-home .am-cabinet .am-sheet-links{background:#181515;border-color:#77604b45;border-radius:8px}
+.am-local-home .am-cabinet .am-sheet-link{border-bottom-color:#96795930}
+.am-local-home .am-cabinet .am-sheet-link[aria-current]{background:#bd8d5021;color:#e9b675}
+.am-local-home .am-cabinet .am-role-picker select{border-color:#77604d65;background:#171514;color:#e9b675;border-radius:7px}

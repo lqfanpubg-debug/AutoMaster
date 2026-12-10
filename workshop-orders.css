@@ -1,0 +1,20 @@
+/* AutoMaster V4.32 — orders workspace. */
+.am-orders-workshop .am-orders-workshop-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.am-orders-workshop .am-feed-meta{padding:0 2px;min-height:20px;margin-top:1px;font-size:12px}
+.am-orders-workshop .am-feed-meta::before{display:none}
+.am-orders-workshop .am-feed-controls{min-width:0}
+.am-orders-workshop #am-request-feed{gap:10px}
+.am-orders-workshop .am-my-orders-group{display:grid;gap:10px;min-width:0}
+.am-my-orders-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 2px 0}
+.am-my-orders-head h2{font-size:21px;color:#e9dfd4;margin:0}
+.am-order-counter{color:#bbac9b;font-size:12px;border:1px solid #8a705039;background:#211d1a;padding:4px 7px;border-radius:6px}
+.am-my-order-card .am-request-footer{margin-bottom:0}
+.am-my-order-actions{border-top:1px solid #96795935;padding-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.am-my-order-completed{display:grid;gap:12px}
+.am-completed-order-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.am-completed-order-heading h3{font-size:20px;color:#eee2d5;margin:0 0 5px}
+.am-completed-order-car{font-size:13px;color:#c5b9ad;margin:0}
+.am-order-done{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;color:#acc6a9;border:1px solid #78927350;background:#566d481c;border-radius:6px;padding:5px 8px;white-space:nowrap}
+.am-order-done-mark{font-size:13px}
+.am-my-order-completed .am-category-icon{padding:4px 7px;border:1px solid #aa876834;border-radius:6px;background:#8b6c4a21;color:#e3cfb7}
+@media(max-width:600px){.am-my-orders-head h2{font-size:18px}.am-completed-order-heading h3{font-size:17px}.am-orders-workshop .am-feed-meta{font-size:11px}}

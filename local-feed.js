@@ -646,6 +646,20 @@ function mountProviderDetail(id){
  const panel=el('section','panel am-detail');panel.append(el('h2','','Местоположение'),el('p','',p.city+' · '+p.district),a('https://yandex.ru/maps/?text='+encodeURIComponent(p.lat+','+p.lon),'am-open-request','Открыть район на Яндекс Картах ↗'),el('h2','','Специализация'),el('p','',p.category+' · ★ '+p.rating+' · '+p.count+' отзывов (демо)'),el('p','am-picker-note','Условный профиль. Точный адрес и контакты не публикуются для демонстрационных данных.'),a('create.html','am-new-request','Создать заявку'));
  main.insertBefore(title,footer||null);main.insertBefore(panel,footer||null);
 }
+/* V4.32 — orders share the workshop shell without altering the public feed. */
+function mountWorkshopOrders(){
+ const main=$('main'),feed=$('#am-request-feed');if(!main||!feed)return;
+ $('.am-desktop-shell')?.classList.add('am-desktop-home');$('.am-catalog-tabs',main)?.remove();
+ if(page==='orders'){mountFeed(feed);return}
+ mountFeedMotion(feed);
+ const r=legacyRequest,href='request.html',card=el('article','am-request-card am-my-order-card'),top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author)),person=el('div','am-author'),status=el('span','am-request-state'),lamp=el('span','am-status-lamp');
+ av.setAttribute('aria-hidden','true');person.append(el('b','',r.author),el('small','',formatTime(r.minutes)+' · '+r.city));lamp.append(iconGraphic('service'),el('span','','Ищет мастера'));status.append(lamp);top.append(av,person,status);
+ const content=el('div','am-request-content'),body=el('div','am-request-body'),copy=el('div','am-request-copy'),title=el('h2');title.append(a(href,'',r.title));copy.append(title,requestMetadata(r),el('p','',r.description));body.append(copy);const photo=feedAttachment(r,href);if(photo)body.append(photo);content.append(body);
+ const foot=el('div','am-request-footer'),comments=a(href+'#comments','am-count',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев')),offers=a(href+'#offers','am-count',r.offers+' '+ruWord(r.offers,'предложение','предложения','предложений'));comments.prepend(iconGraphic('chat'));offers.prepend(iconGraphic('offer'));foot.append(comments,offers,a(href,'am-open-request','Открыть ›'));
+ const actions=el('div','am-my-order-actions');actions.append(a('estimate.html','am-catalog-action','Согласованная смета ›'));if(canOffer())actions.append(a('offer.html','am-catalog-action','Предложить цену ›'));card.append(top,content,foot,actions);feed.append(card);
+ const done=$('#am-completed-orders');if(done){const item=el('article','am-request-card am-my-order-completed'),row=el('div','am-completed-order-top'),heading=el('div','am-completed-order-heading'),state=el('span','am-order-done');state.append(el('span','am-order-done-mark','✓'),el('span','','Завершён'));heading.append(el('h3','','Замена масла'),el('p','am-completed-order-car','LADA Largus'));row.append(heading,state);const metadata=el('div','am-request-metadata');metadata.append(categoryBadge('ТО'),vehicleBadge('LADA Largus'));const bottom=el('div','am-my-order-actions');bottom.append(a('reviews.html','am-catalog-action','Оставить отзыв ›'));item.append(row,metadata,bottom);done.append(item)}
+}
+
 function buildOrders(){
  const main=$('main');if(!main)return;const title=$('.page-title',main),footer=$('.foot',main);
  if(title)$('p',title).textContent='Открытые заявки в выбранном городе · демонстрационные данные';
@@ -708,12 +722,19 @@ function mountPhotoDraft(){
  body.append(gallery,el('p','am-picker-note','Файлы находятся только в браузере. Реальная публикация и отправка ещё не подключены.'),a(draft.form+'.html','am-new-request','Вернуться к редактированию'));
  main.insertBefore(title,foot||null);main.insertBefore(body,foot||null);
 }
+/* Apply the approved workshop shell without altering the existing forms and detail logic. */
+function mountWorkshopInner(){
+ const shell=$('.am-desktop-shell');if(shell)shell.classList.add('am-desktop-home');
+ const extra=$('.am-rail-more .am-rail-sub');if(extra&&!$('a[href*="region.html"]',extra))extra.append(a(regionURL(),'','Местоположение ›'));
+ const regionLink=$('.am-mobile-head a[aria-label^="Выбрать местоположение"]');if(regionLink)regionLink.href=regionURL();
+}
+if(document.body.classList.contains('am-workshop-inner'))mountWorkshopInner();
 if(home)mountFeed($('#am-request-feed'));
 if(page==='region')mountLocationPage();
 if(['settings','mechanic-join','create-known','create-question','create-service'].includes(page))attachLocationToForm();
 if(['create-known','create-question','create-service'].includes(page))mountPhotoUpload();
 if(['services','mechanics','prices'].includes(page)&&document.body.classList.contains('am-catalog-workshop'))mountWorkshopCatalog();else if(['discussion','services'].includes(page)&&document.body.classList.contains('am-workshop-section'))mountWorkshopSection();else if(['services','mechanics'].includes(page))mountCatalog();
-if(page==='orders')buildOrders();
+if(['orders','my-orders'].includes(page)&&document.body.classList.contains('am-orders-workshop'))mountWorkshopOrders();else if(page==='orders')buildOrders();
 if(page==='saved'){
  const main=$('main'),footer=$('.foot',main),title=$('.page-title',main);
  if(main){

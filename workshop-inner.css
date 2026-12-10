@@ -1,0 +1,82 @@
+/* AutoMaster V4.32 — remaining pages use the same workshop colour system and navigation.
+   The original markup, links, forms and demo data are intentionally retained. */
+.am-workshop-inner{background:#121111;color:#e9e1d8}
+.am-workshop-inner .am-desktop-home .layout{grid-template-columns:minmax(0,1fr)}
+.am-workshop-inner .main{width:100%;max-width:1320px;margin:0 auto;padding:19px 0 0;gap:14px;min-width:0}
+.am-workshop-inner .crumb{color:#a99a8c;font-size:12px;line-height:1.35;order:-3;padding:0 2px}
+.am-workshop-inner .page-title{order:-2;padding:6px 2px 9px}
+.am-workshop-inner .page-title h1,.am-workshop-inner .role-banner h1,.am-workshop-inner .profile-hero h1{font-size:clamp(28px,2.9vw,45px);line-height:1.14;letter-spacing:-.7px;color:#f0e2d7;margin:0;overflow-wrap:anywhere}
+.am-workshop-inner .page-title h1::before{content:'';display:block;width:28px;height:3px;border-radius:2px;background:#dba260;margin:0 0 12px}
+.am-workshop-inner .page-title p,.am-workshop-inner .role-banner p,.am-workshop-inner .profile-hero p{color:#c6bdb5;line-height:1.45;font-size:clamp(13px,1.15vw,16px);margin:8px 0 0}
+.am-workshop-inner .panel,.am-workshop-inner .post,.am-workshop-inner .am-catalog-card,.am-workshop-inner .profile-hero,.am-workshop-inner .role-banner{
+ background:linear-gradient(135deg,#24201e,#201c1a);border:1px solid #88705847;
+ border-radius:10px;box-shadow:none;
+}
+.am-workshop-inner .panel{padding:18px;min-width:0}
+.am-workshop-inner .panel h2{color:#eee2d5;font-size:clamp(17px,1.4vw,21px);line-height:1.3;margin:0 0 12px}
+.am-workshop-inner .panel p{color:#cec1b5;line-height:1.55}
+.am-workshop-inner .role-banner{isolation:isolate;padding:23px 24px;min-height:145px;background:linear-gradient(110deg,#211c19,#151313);border-color:#88705847;position:relative}
+.am-workshop-inner .role-banner .section-label,.am-workshop-inner .section-label{color:#d9b786;letter-spacing:.065em;font-size:11px;font-weight:650}
+.am-workshop-inner .role-banner .section-label::before{content:'';display:inline-block;width:23px;height:2px;background:#dba260;vertical-align:middle;margin-right:8px;border-radius:2px}
+.am-workshop-inner .role-banner>.btn{margin-top:16px}
+.am-workshop-inner .metrics{gap:12px}
+.am-workshop-inner .metrics>div{background:linear-gradient(135deg,#28221e,#211d1a);border:1px solid #88705847;border-radius:10px;padding:17px}
+.am-workshop-inner .metrics b{color:#edb777;font-size:clamp(23px,2.4vw,36px)}
+.am-workshop-inner .metrics small{color:#bfae9e;font-size:12px;line-height:1.4}
+.am-workshop-inner .line{border-bottom-color:#96795930;padding:13px 0}
+.am-workshop-inner .line b{color:#ebe0d5}
+.am-workshop-inner small,.am-workshop-inner .muted{color:#b9ab9d}
+.am-workshop-inner .btn,.am-workshop-inner button.btn{border:1px solid #d5a261;border-radius:7px;background:linear-gradient(120deg,#f1c47f,#dba05c);color:#24190e;box-shadow:none;font-size:13px;min-height:36px;padding:9px 13px}
+.am-workshop-inner .btn.secondary,.am-workshop-inner .outline{background:#ac7c4020;border:1px solid #b88a586c;color:#eabb80;border-radius:7px;box-shadow:none}
+.am-workshop-inner .btn:hover{transform:none;filter:brightness(1.09)}
+.am-workshop-inner .action-card,.am-workshop-inner .directory-link,.am-workshop-inner .choice,.am-workshop-inner .mini,.am-workshop-inner .action{background:#211c19;border:1px solid #88705847;border-radius:8px;color:#e9dfd4;box-shadow:none}
+.am-workshop-inner .action-card:hover,.am-workshop-inner .directory-link:hover,.am-workshop-inner .choice:hover{border-color:#bd9262a0;background:#a67b4521;color:#f6d5aa}
+.am-workshop-inner .action-card .ico,.am-workshop-inner .directory-link .ico{color:#dca15b}
+.am-workshop-inner .profile-hero{padding:20px}
+.am-workshop-inner .identity{gap:14px}
+.am-workshop-inner .identity .avatar{border:1px solid #b88a5850}
+.am-workshop-inner .tabs,.am-workshop-inner .am-catalog-tabs{width:100%;max-width:none;display:flex;align-items:stretch;gap:0;position:relative;overflow:hidden;padding:0 0 9px;border:1px solid #55463d;border-bottom-color:#825e383e;border-radius:8px 8px 0 0;background:linear-gradient(110deg,#181515,#1e1917);min-width:0}
+.am-workshop-inner .am-catalog-tabs{order:-1}
+.am-workshop-inner .tabs a,.am-workshop-inner .am-catalog-tabs a{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;text-align:center;padding:13px 10px;min-height:45px;font-size:13px;line-height:1.25;color:#cbbfb3;border-radius:0;box-shadow:none;border:0;border-bottom:3px solid transparent;white-space:normal}
+.am-workshop-inner .tabs a+a,.am-workshop-inner .am-catalog-tabs a+a{border-left:1px solid #77604b30}
+.am-workshop-inner .tabs a.active,.am-workshop-inner .am-catalog-tabs a[aria-current]{background:linear-gradient(180deg,#bd8d5021,#bd8d5010);color:#e9b675;border-bottom:3px solid #e6ad69;box-shadow:none}
+.am-workshop-inner .tabs::after,.am-workshop-inner .am-catalog-tabs::after{content:'';position:absolute;inset:auto 0 0;height:9px;background:radial-gradient(circle at 5px 3px,#080706 1.8px,#a67a495c 2.4px,transparent 3px) 0 0/15px 9px,linear-gradient(180deg,#30241c,#151210);border-bottom:1px solid #69503c55;pointer-events:none}
+.am-workshop-inner label{color:#cbb9a7}
+.am-workshop-inner input:not([type=checkbox]):not([type=radio]),.am-workshop-inner textarea,.am-workshop-inner select:not(.region select){background:#171514;border:1px solid #77604d65;border-radius:7px;color:#ece2d8;box-shadow:none;outline-offset:2px}
+.am-workshop-inner input:focus,.am-workshop-inner select:focus,.am-workshop-inner textarea:focus{border-color:#c49a68}
+.am-workshop-inner .am-desktop-role select{font-size:12px;padding:8px 9px}
+.am-workshop-inner .post{padding:14px;gap:14px}
+.am-workshop-inner .post>a:first-child{width:min(24%,180px);min-width:65px}
+.am-workshop-inner .post-img{border-radius:8px;min-height:105px;max-height:160px}
+.am-workshop-inner .post-meta{color:#c8b9ac}
+.am-workshop-inner .post-body h2{font-size:20px;color:#efe3d6}
+.am-workshop-inner .post-body p{color:#c8bdb2}
+.am-workshop-inner .status{color:#e5b678;border-color:#a48a6f5c;background:#9f773225;border-radius:5px}
+.am-workshop-inner .status.green{color:#b2d0b1;border-color:#78927350;background:#566d481c}
+.am-workshop-inner .status.purple{color:#cbdbe9;border-color:#8399a044;background:#47596950}
+.am-workshop-inner .wide-photo{border-radius:8px;background:#171514;border:1px solid #77604d40;max-height:320px}
+.am-workshop-inner .table-wrap,.am-workshop-inner .panel>table{border-radius:7px}
+.am-workshop-inner th{color:#e9b675;background:#30251e}
+.am-workshop-inner th,.am-workshop-inner td{border-bottom-color:#96795930}
+.am-workshop-inner .foot{display:flex;gap:12px;flex-wrap:wrap;color:#a89b90;font-size:11px;padding:8px 2px 18px}
+.am-workshop-inner .am-cabinet[open],.am-workshop-inner .am-cabinet .am-sheet-head{background:#211d1b;border-color:#8b705046}
+.am-workshop-inner .am-cabinet .am-sheet-links{background:#181515;border-color:#77604b45;border-radius:8px}
+.am-workshop-inner .am-cabinet .am-sheet-link{border-bottom-color:#96795930}
+.am-workshop-inner .am-cabinet .am-sheet-link[aria-current]{background:#bd8d5021;color:#e9b675}
+@media(min-width:1051px){
+ .am-workshop-inner .role-banner{padding-right:59%;min-height:178px}
+ .am-workshop-inner .role-banner::after{content:'';position:absolute;inset:0 0 0 auto;width:58%;z-index:-1;background:url('assets/workshop-toolwall-v420.webp') center right/cover no-repeat;mask-image:linear-gradient(90deg,transparent 0%,#000 14%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%);pointer-events:none;opacity:.72}
+}
+@media(max-width:900px){
+ .am-workshop-inner .main{padding:3px 0 0;gap:12px}
+ .am-workshop-inner .page-title{padding:4px 1px 5px}
+ .am-workshop-inner .page-title h1,.am-workshop-inner .role-banner h1,.am-workshop-inner .profile-hero h1{font-size:27px}
+ .am-workshop-inner .page-title h1::before{margin-bottom:8px}
+ .am-workshop-inner .panel{padding:14px}
+ .am-workshop-inner .profile-hero,.am-workshop-inner .role-banner{padding:17px;min-height:0}
+ .am-workshop-inner .metrics>div{padding:12px}
+ .am-workshop-inner .post{padding:12px;gap:10px}
+ .am-workshop-inner .post-body h2{font-size:17px}
+ .am-workshop-inner .tabs a,.am-workshop-inner .am-catalog-tabs a{font-size:12px;padding:10px 6px}
+}
+@media(max-width:520px){.am-workshop-inner .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.am-workshop-inner .post>a:first-child{width:28%}.am-workshop-inner .post-img{min-height:90px;max-height:130px}.am-workshop-inner .post-meta .status{margin-left:0}.am-workshop-inner .action-card,.am-workshop-inner .directory-link{padding:10px}}
