@@ -80,7 +80,7 @@ const sameCity=(x,y)=>x.trim().toLocaleLowerCase('ru')===y.trim().toLocaleLowerC
 function localRows(list,l){const p=getOrigin(l);return list.filter(r=>sameCity(r.city,l.city)).map(r=>({...r,km:p?distance(p,r):null,nearDistrict:!!l.district&&sameCity(r.district,l.district)})).filter(r=>!p||!l.radius||r.km<=l.radius)}
 function formatTime(n){return n<60?n+' мин назад':Math.floor(n/60)+' ч назад'}
 function distText(k){return k===null?'':k<1?'менее 1 км':Math.round(k)+' км'}
-function regionURL(){return base+'region.html'+(home||page==='region'?'':'?return='+encodeURIComponent(page+'.html'))}
+function regionURL(){return base+'region.html'+(home?'?return=nearby':page==='region'?'':'?return='+encodeURIComponent(page+'.html'))}
 function syncHeader(){
  const l=loc(),old=$('.head-actions .region');
  if(old){const link=a(regionURL(),'am-header-region',labelOf(l));link.setAttribute('aria-label','Выбрать местоположение: '+labelOf(l));old.replaceWith(link)}
@@ -178,7 +178,7 @@ function mountEngine(){
 function nearbyMasters(l){
  const ps=localRows(providers,l).sort((a,b)=>(a.km??0)-(b.km??0)||Number(b.rating)-Number(a.rating)).slice(0,5);
  const rail=el('aside','am-nearby-masters'),section=el('section','am-masters-card'),title=el('h2','','Мастера рядом');
- section.append(title,el('p','am-masters-sub','Исполнители в выбранном районе'));
+ section.append(title,el('p','am-masters-sub','Исполнители · '+labelOf(l)));
  if(!ps.length)section.append(el('p','am-masters-sub','Пока нет исполнителей в этой области.'));
  for(const [i,p] of ps.entries()){const row=a(base+(p.type==='СТО'?'sto':'mechanic')+'.html?pid='+p.id,'am-master-row');const avatar=el('span','am-master-avatar',p.type==='СТО'?'СТО':'');if(p.type!=='СТО'){avatar.classList.add('am-workshop-portrait');avatar.style.setProperty('--am-portrait-index',String(i%5))}avatar.setAttribute('aria-hidden','true');const info=el('div','am-master-short');info.append(el('b','',p.name),el('small','am-master-specialty',p.category),starRating(p),el('small','',p.district+(p.km===null?'':' · ≈ '+distText(p.km))));row.append(avatar,info);section.append(row)}
  section.append(a(base+'mechanics.html','am-masters-all','Все мастера и СТО ›'),el('p','am-masters-demo','Демонстрационные рейтинги'));rail.append(section);return rail;
@@ -216,9 +216,9 @@ function saveHint(hint,message,kind='success'){
 function publicationCard(r,{mode='all',saved=new Set(read('am-saved-requests-v44',[])),onSaveChange,detail=false,readOnly=false,preview=false}={}){
    const card=el('article','am-request-card am-publication-card');card.dataset.id=r.id;card.dataset.kind=r.service?'service':r.standalone?'question':'request';
    const top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author));av.setAttribute('aria-hidden','true');
-   const author=el('div','am-author'),nm=r.authorHref?a(r.authorHref,'am-person-link',r.author):el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+(mode!=='all'&&mode!=='requests'||!r.district?r.city+(r.district?' · '+r.district:''):r.district)+(r.km==null?'':' · ≈ '+distText(r.km))));
+   const author=el('div','am-author'),nm=r.authorHref?a(r.authorHref,'am-person-link',r.author):el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+(mode!=='requests'||!r.district?r.city+(r.district?' · '+r.district:''):r.district)+(r.km==null?'':' · ≈ '+distText(r.km))));
    const status=el('span','am-request-state');const lamp=el('span','am-status-lamp');lamp.append(iconGraphic(r.standalone?'chat':'service'),el('span','',r.service?'Услуга':r.standalone?'Вопрос':'Ищет мастера'));status.append(lamp);top.append(av,author,status);
-   const main=el('div','am-request-content'),title=el('h2',''),href=r.service?(r.href||base+'service.html'):r.standalone?base+'post.html'+(mode==='discussions'?'?from=discussions':''):base+'request.html?id='+encodeURIComponent(r.id)+(mode==='discussions'?'&from=discussions':mode==='requests'?'&from=requests':'');
+   const main=el('div','am-request-content'),title=el('h2',''),href=r.service?(r.href||base+'service.html'):r.standalone?base+'post.html':base+'request.html?id='+encodeURIComponent(r.id)+(mode==='requests'?'&from=requests':'');
    title.append(preview?el('span','',r.title):a(href,'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');
    if(!detail)copy.append(title);copy.append(requestMetadata(r),el('p','',r.description));body.append(copy);
    const picture=detail&&!r.service?null:feedAttachment(r,preview?'#draft-gallery':href);if(picture)body.append(picture);main.append(body);
@@ -240,10 +240,28 @@ function mountFeed(container,{heading=false}={}){
  const feed=container,search=$('#am-feed-search'),category=$('#am-feed-category'),carFilter=$('#am-feed-car'),sort=$('#am-feed-sort'),count=$('#am-feed-count'),more=$('#am-load-more'),end=$('#am-feed-end'),reset=$('#am-reset-filter'),sentinel=$('#am-feed-sentinel');
  if(!feed||!search||!category||!sort||!count||!more||!end)return;
  const l=loc();let limit=20,result=[],observer=null;
- const modes=['all','requests','discussions'],readMode=()=>{const v=new URLSearchParams(location.search).get('feed');return modes.includes(v)?v:'all'};let mode=readMode();
- const tabs=$$('.am-feed-tabs [data-feed-mode]'),currentURL=()=>mode==='all'?'index.html':'index.html?feed='+mode;
- function syncMode(){tabs.forEach(x=>{if(x.dataset.feedMode===mode)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});feed.setAttribute('aria-label',mode==='discussions'?'Лента обсуждений':mode==='requests'?'Лента заявок':'Лента публикаций');const heading=$('.am-feed-heading h1');if(heading)heading.textContent=mode==='discussions'?'Обсуждения':mode==='requests'?'Заявки рядом':'Лента';const desc=$('.am-feed-title p');if(desc)desc.textContent=mode==='discussions'?'Вопросы и активные беседы автовладельцев и мастеров со всей России.':'Помогите советом, найдите заказ или исполнителя в своём районе.';const scope=$('.am-location-link');if(scope){scope.hidden=mode==='discussions';scope.style.display=mode==='discussions'?'none':''}const badge=$('.am-discussion-scope');if(badge)badge.hidden=mode!=='discussions';document.title=(mode==='discussions'?'Обсуждения':mode==='requests'?'Заявки рядом':'Лента')+' — АвтоМастер';const near=sort.querySelector('option[value=near]');if(near)near.disabled=mode==='discussions';if(mode==='discussions'&&sort.value==='near')sort.value='new';}
- function switchMode(next,push=true){if(!modes.includes(next))return;mode=next;if(push&&home)history.pushState(null,'',currentURL());syncMode();render();}
+ const modes=['all','requests'],readMode=()=>home&&new URLSearchParams(location.search).get('feed')!=='requests'?'all':'requests';let mode=readMode();
+ const tabs=$$('.am-feed-tabs [data-feed-mode]'),currentURL=()=>mode==='all'?'index.html':'index.html?feed=requests',defaultSort=()=>mode==='all'?'new':'near';
+ function syncMode(){
+  const local=mode==='requests',scopeLabel=local?labelOf(l):'Вся Россия';
+  tabs.forEach(x=>{if(x.dataset.feedMode===mode)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+  feed.setAttribute('aria-label',local?'Заявки рядом':'Все публикации по России');
+  if(home){
+   const heading=$('.am-feed-heading h1');if(heading)heading.textContent=local?'Заявки рядом':'Лента';
+   const desc=$('.am-feed-title p');if(desc)desc.textContent=local?'Найдите заказ или исполнителя в своём районе.':'Заявки и вопросы автомобилистов со всей России.';
+   $$('[data-am-location]').forEach(x=>x.textContent=scopeLabel);
+   $$('[data-am-radius]').forEach(x=>x.textContent=local?(l.radius&&l.lat!==null?'До '+l.radius+' км':'Весь город'):'Все регионы');
+   const scope=$('.am-location-link');if(scope){scope.href=regionURL();scope.setAttribute('aria-label',local?'Изменить местоположение: '+scopeLabel:'Вся Россия. Выбрать район для заявок рядом');const edit=$('.am-location-edit',scope);if(edit)edit.textContent=local?'Изменить ›':'Выбрать район ›'}
+   const header=$('.am-header-region');if(header){header.textContent=scopeLabel;header.setAttribute('aria-label','Выбрать местоположение: '+scopeLabel)}
+   const mobileRegion=$('.am-mobile-head a[href*="region.html"]');if(mobileRegion)mobileRegion.setAttribute('aria-label','Выбрать местоположение: '+scopeLabel);
+   document.title=(local?'Заявки рядом':'Лента')+' — АвтоМастер';
+  }
+  const near=sort.querySelector('option[value=near]');if(near){near.disabled=!local;near.hidden=!local}
+  sort.dataset.defaultValue=defaultSort();sort.value=defaultSort();
+  $('.am-feed-controls')?.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ function switchMode(next,push=true){if(!modes.includes(next))return;mode=next;if(push&&home)history.pushState(null,'',currentURL());syncMode();render()}
+ if(home&&new URLSearchParams(location.search).get('feed')==='discussions')history.replaceState(null,'',currentURL());
  tabs.forEach(tab=>tab.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();switchMode(tab.dataset.feedMode)}));if(home)window.addEventListener('popstate',()=>switchMode(readMode(),false));
  mountFeedMotion(feed);
 
@@ -254,13 +272,13 @@ function mountFeed(container,{heading=false}={}){
  function render(append=false){
   if(!append){feed.replaceChildren();limit=20;
    const q=search.value.trim().toLocaleLowerCase('ru');
-   const source=mode==='discussions'?[standaloneQuestion,...rows.filter(r=>r.comments>0)].map(r=>({...r,km:null,nearDistrict:false})):localRows(mode==='requests'?rows:[standaloneQuestion,...rows],l);
+   const source=mode==='all'?[standaloneQuestion,...rows].map(r=>({...r,km:null,nearDistrict:false})):localRows(rows,l);
    result=source.filter(r=>(!category.value||r.category===category.value)&&(!carFilter?.value||r.car.split(' · ')[0]===carFilter.value)&&(!q||[r.title,r.description,r.car,r.city,r.district,r.category,r.author].join(' ').toLocaleLowerCase('ru').includes(q)));
    result.sort((x,y)=>sort.value==='active'?y.comments-x.comments||x.minutes-y.minutes:sort.value==='near'?(x.km!==null?x.km-y.km||x.minutes-y.minutes:Number(y.nearDistrict)-Number(x.nearDistrict)||x.minutes-y.minutes):x.minutes-y.minutes);
   }
   const start=feed.children.length;for(const r of result.slice(start,limit))feed.append(card(r));
-  count.textContent='Показано '+Math.min(limit,result.length)+' из '+result.length+' · '+(mode==='discussions'?'Вся Россия':l.city);
-  if(reset)reset.hidden=!search.value&&!category.value&&!carFilter?.value&&sort.value===(mode==='discussions'?'new':'near');
+  count.textContent='Показано '+Math.min(limit,result.length)+' из '+result.length+' · '+(mode==='all'?'Вся Россия':labelOf(l));
+  if(reset)reset.hidden=!search.value&&!category.value&&!carFilter?.value&&sort.value===defaultSort();
   $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===category.value)));
   more.hidden=limit>=result.length;
   end.textContent=result.length?(limit>=result.length?'Все публикации показаны.':''):'Нет публикаций по этим условиям. Измените фильтры.';
@@ -268,7 +286,7 @@ function mountFeed(container,{heading=false}={}){
  function load(){if(limit>=result.length)return;limit+=20;render(true)}
  [search,category,carFilter,sort].filter(Boolean).forEach(x=>x.addEventListener(x===search?'input':'change',()=>render()));
  more.addEventListener('click',load);
- reset?.addEventListener('click',()=>{search.value='';category.value='';if(carFilter)carFilter.value='';sort.value=mode==='discussions'?'new':'near';render()});
+ reset?.addEventListener('click',()=>{search.value='';category.value='';if(carFilter)carFilter.value='';sort.value=defaultSort();render()});
  const pick=t=>{category.value=t;render();$('#am-feed-count')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
  if(home){
   const layout=$('.am-desktop-home .layout')||$('.layout');if(layout){const heading=$('.am-feed-heading',layout),main=$('.am-local-main',layout);if(heading&&main)layout.insertBefore(heading,main);layout.append(nearbyMasters(l))}
@@ -371,13 +389,13 @@ function makeOSMMap(host,initial,choose){
 }
 function mountLocationPage(){
  const main=$('main');if(!main)return;
- const first=$('.page-title',main);if(first){$('h1',first).textContent='Ваше местоположение';$('p',first).textContent='Заявки и исполнители подбираются по городу, району и расстоянию.'}
+ const first=$('.page-title',main);if(first){$('h1',first).textContent='Ваше местоположение';$('p',first).textContent='Выберите город, район или радиус для заявок рядом и исполнителей. Общая лента остаётся по всей России.'}
  const panel=$('.panel',main),initial=loc();
  const picker=makePicker(initial,(v,status)=>{
   const ok=write('am-location-v44',v);
   if(!ok){status.textContent='Браузер не разрешил сохранить настройки. Попробуйте снова.';return}
   const ret=new URLSearchParams(location.search).get('return');
-  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'preview-v3/?v=45';
+  location.href=ret&&/^[a-z][a-z-]*\.html$/.test(ret)&&ret!=='region.html'?ret:'preview-v3/?feed=requests&v=445';
  },{button:'Применить к ленте'});
  panel?.replaceWith(picker.box);
 }
@@ -393,7 +411,7 @@ function attachLocationToForm(){
 }
 const providers=Object.entries(cities).flatMap(([city,{districts}],ci)=>Object.entries(districts).map(([district,p],i)=>({id:'s'+ci+'-'+i,city,district,lat:p[0]+.003,lon:p[1]-.002,name:i%3===0?'Автосервис «Мотор '+(i+1)+'»':i%3===1?'Мастер '+['Александр','Илья','Сергей','Роман','Андрей'][i%5]:'Гараж '+['Алексея','Игоря','Дмитрия','Павла'][i%4],type:i%3===0?'СТО':'Частный мастер',category:topics[i%topics.length],rating:(4.6+(i%4)*.1).toFixed(1),count:12+i*7})));
 
-/* V4.25 — the same community shell for discussions and the service catalogue. */
+/* Shared service catalogue data. */
 const workshopServiceSpecs={
  'Подвеска':['Диагностика и ремонт подвески','Проверка ходовой части, поиск стуков и люфтов, согласование необходимых работ.'],
  'Двигатель':['Диагностика и ремонт двигателя','Поиск причин нестабильной работы, посторонних шумов и утечек.'],
@@ -404,63 +422,6 @@ const workshopServiceSpecs={
  'Кузов':['Кузовной ремонт','Осмотр повреждений, оценка и согласование способа восстановления.'],
  'Диагностика':['Компьютерная диагностика автомобиля','Чтение ошибок, проверка параметров и поиск причины неисправности.']
 };
-function mountWorkshopSection(){
- const main=$('main'),layout=$('.layout'),list=$('#am-section-list'),cat=$('#am-section-category'),sort=$('#am-section-sort'),search=$('#am-section-search'),count=$('#am-section-count'),reset=$('#am-section-reset'),more=$('#am-section-more'),end=$('#am-section-end');
- if(!main||!layout||!list||!cat||!sort||!search||!count||!more||!end)return;
- const services=page==='services',l=loc();let limit=12;
- if(!services)mountFeedMotion(list);
- $('.am-desktop-shell')?.classList.add('am-desktop-home');
- const title=$('.am-feed-heading',main);if(title)layout.insertBefore(title,main);
- $('.am-catalog-tabs',main)?.remove();
- const rail=$('.am-desktop-rail');if(rail){
-  const block=el('section','am-rail-topics'),heading=el('h2','',services?'Категории услуг':'Популярные темы'),items=el('div','am-topic-list');
-  block.append(heading,items);topicButtons(items,t=>{cat.value=cat.value===t?'':t;render();count.scrollIntoView({block:'nearest',behavior:'smooth'})});rail.insertBefore(block,$('.am-desktop-role',rail)||null);
-  const extra=$('.am-rail-more',rail);if(extra)extra.open=false;
- }
- if(services)layout.append(nearbyMasters(l));
- else{
-  const side=el('aside','am-nearby-masters am-discussion-aside'),box=el('section','am-masters-card');
-  box.append(el('h2','','Обсуждаем вместе'),el('p','am-masters-sub','Открытое общение автовладельцев и мастеров.'),el('p','am-section-aside-copy','Задавайте вопросы, делитесь опытом и уточняйте симптомы. Ответы видят все участники сообщества.'),a('create-question.html','am-masters-all','Задать вопрос ›'),a('index.html','am-section-aside-link','Перейти к заявкам на ремонт ›'),el('p','am-masters-demo','Демонстрационные публикации'));
-  side.append(box);layout.append(side);
- }
- topics.forEach(t=>cat.add(new Option(t,t)));
- const standalone={id:'standalone-largus',title:'Стук на мелких неровностях',description:'Появился стук спереди на мелких неровностях. На ямах сильнее не становится. Кто сталкивался, куда смотреть в первую очередь?',category:'Подвеска',car:'LADA Largus · 2019 · 1.6 (8V)',author:'Алексей П.',minutes:15,comments:12,views:248,city:'Москва',district:'',photos:[{file:'largus.webp',caption:'Демо-вложение',source:'demo'}],standalone:true};
- const saved=new Set(read('am-saved-requests-v44',[]));
- function discussionCard(r){
-  const card=el('article','am-request-card am-discussion-card'),href=r.standalone?'post.html':'request.html?id='+encodeURIComponent(r.id)+'#comments';
-  const top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author)),person=el('div','am-author'),tag=el('span','am-request-state'),lamp=el('span','am-status-lamp');
-  lamp.append(iconGraphic('chat'),el('span','',r.standalone?'Вопрос':'Обсуждение заявки'));tag.append(lamp);
-  av.setAttribute('aria-hidden','true');person.append(el('b','',r.author),el('small','',formatTime(r.minutes)+' · '+r.city+(r.district?' · '+r.district:'')));top.append(av,person,tag);
-  const content=el('div','am-request-content'),body=el('div','am-request-body'),copy=el('div','am-request-copy'),h=el('h2');h.append(a(href,'',r.title));copy.append(h,requestMetadata(r),el('p','',r.description));body.append(copy);const photo=feedAttachment(r,href);if(photo){photo.setAttribute('aria-label','Открыть обсуждение с фотографиями');body.append(photo)}content.append(body);
-  const footer=el('div','am-request-footer'),comments=a(href,'am-count',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев'));comments.prepend(iconGraphic('chat'));footer.append(comments);
-  if(r.standalone)footer.append(el('span','am-count',r.views+' просмотров'));
-  else{
-   const wrap=el('span','am-save-wrap'),b=el('button','am-save'),hint=el('span','am-save-hint');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';hint.setAttribute('role','status');
-   function sync(){const x=saved.has(r.id);b.setAttribute('aria-pressed',String(x));b.setAttribute('aria-label',x?'Удалить из избранного':'Добавить в избранное');b.title=b.getAttribute('aria-label')}
-   sync();b.addEventListener('click',()=>{const was=saved.has(r.id);was?saved.delete(r.id):saved.add(r.id);if(!write('am-saved-requests-v44',[...saved])){was?saved.add(r.id):saved.delete(r.id);saveHint(hint,'Не удалось изменить избранное','error');return}sync();saveHint(hint,was?'Удалено из избранного':'Добавлено в избранное')});wrap.append(b,hint);footer.append(wrap)
-  }
-  footer.append(a(href,'am-open-request','Обсудить ›'));card.append(top,content,footer);return card;
- }
- function serviceCard(p){
-  const spec=workshopServiceSpecs[p.category],href='service.html?pid='+encodeURIComponent(p.id),card=el('article','am-request-card am-service-card'),top=el('div','am-request-top'),av=el('span','am-initials am-service-avatar',p.type==='СТО'?'СТО':initials(p.name)),person=el('div','am-author');
-  person.append(a(providerURL(p),'am-provider-name',p.name),el('small','',p.type+' · '+p.district+(p.km===null?'':' · ≈ '+distText(p.km))));top.append(av,person,starRating(p));
-  const content=el('div','am-request-content'),h=el('h2');h.append(a(href,'',spec[0]));content.append(h,el('div','am-request-metadata'));content.lastElementChild.append(categoryBadge(p.category));content.append(el('p','',spec[1]));
-  const footer=el('div','am-request-footer');footer.append(el('span','am-section-price','Цена после уточнения'),a(href,'am-open-request','Подробнее ›'));card.append(top,content,footer);return card;
- }
- function render(keep=false){
-  if(!keep)limit=12;
-  const q=search.value.trim().toLocaleLowerCase('ru'),match=(...values)=>!q||values.join(' ').toLocaleLowerCase('ru').includes(q);
-  const items=services?localRows(providers,l).filter(p=>(!cat.value||p.category===cat.value)&&match(p.name,p.type,p.category,p.district,...workshopServiceSpecs[p.category])).sort((a,b)=>sort.value==='rating'?Number(b.rating)-Number(a.rating)||b.count-a.count:(a.km??0)-(b.km??0)||Number(b.nearDistrict)-Number(a.nearDistrict)):
-   [standalone,...rows.filter(r=>r.comments>0)].filter(r=>(!cat.value||r.category===cat.value)&&match(r.title,r.description,r.car,r.city,r.district,r.category,r.author)).sort((a,b)=>sort.value==='active'?b.comments-a.comments||a.minutes-b.minutes:a.minutes-b.minutes);
-  list.replaceChildren();items.slice(0,limit).forEach(item=>list.append(services?serviceCard(item):discussionCard(item)));
-  count.textContent='Показано '+Math.min(items.length,limit)+' из '+items.length+(services?' · '+l.city:' · Вся Россия');
-  more.hidden=limit>=items.length;reset.hidden=!q&&!cat.value&&sort.selectedIndex===0;
-  end.textContent=items.length?'':'Ничего не найдено. Попробуйте изменить фильтры.';
-  $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===cat.value)));
- }
- [cat,sort].forEach(e=>e.addEventListener('change',()=>render()));search.addEventListener('input',()=>render());more.addEventListener('click',()=>{limit+=12;render(true)});reset.addEventListener('click',()=>{cat.value='';sort.selectedIndex=0;search.value='';render()});render();
-}
-
 /* V4.29 — separate catalogue workspace with shared navigation & palette. */
 function mountWorkshopCatalog(){
  const main=$('main'),l=loc();if(!main)return;
@@ -538,7 +499,7 @@ function reputation(p){const x=starRating(p);x.title='Демонстрацион
 function interactionButton(label,cls='am-thread-action'){const b=el('button',cls,label);b.type='button';return b}
 function commentSection(r,localProviders){
  const comments=el('section','panel am-detail am-comments-section');comments.id='comments';
- const commentHead=el('div','am-section-heading'),commentTitle=el('div');commentTitle.append(el('div','am-kicker','Открытая беседа'),el('h2','','Публичное обсуждение'),el('p','am-picker-note','Вопросы и ответы видны всем участникам сообщества.'));const count=el('span','am-section-count',String(r.comments));commentHead.append(commentTitle,count);comments.append(commentHead);
+ const commentHead=el('div','am-section-heading'),commentTitle=el('div');commentTitle.append(el('div','am-kicker','Открытая беседа'),el('h2','','Комментарии'),el('p','am-picker-note','Вопросы и ответы видны всем участникам сообщества.'));const count=el('span','am-section-count',String(r.comments));commentHead.append(commentTitle,count);comments.append(commentHead);
  const thread=el('div','am-discussion-thread'),composer=el('form','am-comment-composer');
  const replyNotice=el('div','am-reply-notice');replyNotice.hidden=true;
  const replyLabel=el('span'),cancel=interactionButton('Отмена');replyNotice.append(replyLabel,cancel);
@@ -579,7 +540,7 @@ function commentSection(r,localProviders){
   useful.addEventListener('click',()=>{const on=useful.getAttribute('aria-pressed')!=='true';useful.setAttribute('aria-pressed',String(on));useful.textContent=(on?'♥':'♡')+' Полезно'+(helpful+Number(on)?' · '+(helpful+Number(on)):'')});
   reply.addEventListener('click',()=>setReply(name,id));actions.append(useful,reply);content.append(actions);node.append(av,content);node.dataset.commentId=id;thread.append(node);return node
  }
- if(!r.comments)thread.append(el('div','am-community-empty','Пока комментариев нет. Начните обсуждение.'));
+ if(!r.comments)thread.append(el('div','am-community-empty','Пока комментариев нет. Напишите первый комментарий.'));
  let namesById={};
  for(let i=0;i<r.comments;i++){
   const authorReply=[1,5,9,13,17].includes(i),provider=!authorReply&&i%3!==0||i===0,p=provider?localProviders[i%localProviders.length]:null,name=authorReply?r.author:p?p.name:names[(i+5)%names.length],kind=authorReply?'author':p?(p.type==='СТО'?'sto':'mechanic'):'client',id='c'+i;
@@ -702,7 +663,7 @@ function mountDashboardData(){
  function resetPanel(panel,title){if(!panel)return;panel.replaceChildren(el('h2','',title))}
  if(page==='client-dashboard'){
   fill([demoGarage.length,own.filter(x=>x.state==='waiting').length,own.filter(x=>x.requestId).reduce((n,x)=>n+totalOfferCount(findRequest(x.requestId)),0),own.filter(x=>x.state==='done').length]);
-  const p=panelFor('Мои заявки');if(p){resetPanel(p,'Мои публикации');own.filter(x=>x.requestId).forEach(x=>p.append(line(x.title,x.detail+' · '+x.status,x.href,'Открыть')));p.append(line(standaloneQuestion.title,standaloneQuestion.car+' · обсуждение','post.html','Подробнее'))}
+  const p=panelFor('Мои заявки');if(p){resetPanel(p,'Мои публикации');own.filter(x=>x.requestId).forEach(x=>p.append(line(x.title,x.detail+' · '+x.status,x.href,'Открыть')));p.append(line(standaloneQuestion.title,standaloneQuestion.car+' · вопрос','post.html','Подробнее'))}
   return
  }
  if(!['mechanic-dashboard','sto-dashboard'].includes(page))return;
@@ -873,7 +834,7 @@ function buildOrders(){
  const main=$('main');if(!main)return;const title=$('.page-title',main),footer=$('.foot',main);
  if(title)$('p',title).textContent='Открытые заявки в выбранном городе · демонстрационные данные';
  for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
- const controls=el('div','am-feed-controls'),search=el('input'),category=el('select'),car=el('select'),sort=el('select');car.id='am-feed-car';car.setAttribute('aria-label','Автомобиль');car.add(new Option('Все автомобили',''));search.id='am-feed-search';search.type='search';search.placeholder='Поиск по авто, работе или району';search.setAttribute('aria-label','Поиск по заявкам');category.id='am-feed-category';category.setAttribute('aria-label','Категория');category.add(new Option('Все работы',''));sort.id='am-feed-sort';sort.setAttribute('aria-label','Порядок заявок');[['near','Сначала ближе'],['new','Сначала новые'],['active','Активные обсуждения']].forEach(([v,t])=>sort.add(new Option(t,v)));controls.append(search,car,category,sort);
+ const controls=el('div','am-feed-controls'),search=el('input'),category=el('select'),car=el('select'),sort=el('select');car.id='am-feed-car';car.setAttribute('aria-label','Автомобиль');car.add(new Option('Все автомобили',''));search.id='am-feed-search';search.type='search';search.placeholder='Поиск по авто, работе или району';search.setAttribute('aria-label','Поиск по заявкам');category.id='am-feed-category';category.setAttribute('aria-label','Категория');category.add(new Option('Все работы',''));sort.id='am-feed-sort';sort.setAttribute('aria-label','Порядок заявок');[['near','Сначала ближе'],['new','Сначала новые'],['active','Больше комментариев']].forEach(([v,t])=>sort.add(new Option(t,v)));controls.append(search,car,category,sort);
  const meta=el('div','am-feed-meta'),count=el('span');count.id='am-feed-count';count.setAttribute('aria-live','polite');meta.append(count);
  const feed=el('div','am-request-feed');feed.id='am-request-feed';
  const more=el('div','am-feed-more'),button=el('button','am-more','Показать ещё 20'),end=el('p'),sent=el('div');button.id='am-load-more';button.type='button';end.id='am-feed-end';sent.id='am-feed-sentinel';more.append(button,end,sent);
@@ -944,7 +905,7 @@ if(home)mountFeed($('#am-request-feed'));
 if(page==='region')mountLocationPage();
 if(['settings','mechanic-join','create-known','create-question','create-service'].includes(page))attachLocationToForm();
 if((['create-known','create-question'].includes(page)&&canRequest())||(page==='create-service'&&canOffer()))mountPhotoUpload();
-if(['services','mechanics','prices'].includes(page)&&document.body.classList.contains('am-catalog-workshop'))mountWorkshopCatalog();else if(['discussion','services'].includes(page)&&document.body.classList.contains('am-workshop-section'))mountWorkshopSection();else if(['services','mechanics'].includes(page))mountCatalog();
+if(['services','mechanics','prices'].includes(page)&&document.body.classList.contains('am-catalog-workshop'))mountWorkshopCatalog();else if(['services','mechanics'].includes(page))mountCatalog();
 if(['orders','my-orders'].includes(page)&&document.body.classList.contains('am-orders-workshop'))mountWorkshopOrders();else if(page==='orders')buildOrders();
 if(page==='saved'){
  const main=$('main'),footer=$('.foot',main),title=$('.page-title',main);
@@ -952,7 +913,7 @@ if(page==='saved'){
   for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
   if(title)$('p',title).textContent='Публикации, которые вы сохранили на этом устройстве.';
   const selected=new Set(read('am-saved-requests-v44',[])),list=el('div','am-publication-list am-request-feed');
-  function render(){list.replaceChildren();const items=[standaloneQuestion,...rows].filter(r=>selected.has(r.id));if(!items.length){const empty=el('section','panel am-empty-publications');empty.append(el('h2','','Пока нет сохранённых публикаций'),el('p','','Добавляйте интересные заявки и обсуждения в избранное.'),a('index.html','btn','Перейти к ленте'));list.append(empty)}items.forEach(r=>list.append(publicationCard(r,{mode:'saved',saved:selected,onSaveChange:()=>{render();favoriteNotice('Удалено из избранного')}})))}
+  function render(){list.replaceChildren();const items=[standaloneQuestion,...rows].filter(r=>selected.has(r.id));if(!items.length){const empty=el('section','panel am-empty-publications');empty.append(el('h2','','Пока нет сохранённых публикаций'),el('p','','Добавляйте интересные заявки и вопросы в избранное.'),a('index.html','btn','Перейти к ленте'));list.append(empty)}items.forEach(r=>list.append(publicationCard(r,{mode:'saved',saved:selected,onSaveChange:()=>{render();favoriteNotice('Удалено из избранного')}})))}
   main.insertBefore(list,footer||null);render();
  }
 }
@@ -978,7 +939,7 @@ function enhanceFilterDisclosure(host){
  const motion=host.matches('.am-feed-controls')?$('#am-feed-motion'):null;
  if(motion)panel.append(motion);
  const done=el('button','am-filter-done','Готово');done.type='button';done.addEventListener('click',()=>{disclosure.open=false;summary.focus()});panel.append(done);disclosure.append(panel);host.append(disclosure);
- const update=()=>{const n=selects.filter(x=>x.id==='am-feed-sort'?x.value!==($('[data-feed-mode="discussions"]')?.hasAttribute('aria-current')?'new':'near'):x.selectedIndex>0).length;count.hidden=!n;count.textContent=n||''};
+ const update=()=>{const n=selects.filter(x=>x.id==='am-feed-sort'?x.value!==(x.dataset.defaultValue||'near'):x.selectedIndex>0).length;count.hidden=!n;count.textContent=n||''};
  host.addEventListener('change',update);document.addEventListener('click',e=>{if(!disclosure.contains(e.target))disclosure.open=false;requestAnimationFrame(update)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&disclosure.open){disclosure.open=false;summary.focus()}});
  disclosure.addEventListener('toggle',()=>{if(disclosure.open){host.querySelectorAll('details[open]').forEach(x=>{if(x!==disclosure)x.open=false});update()}});update();

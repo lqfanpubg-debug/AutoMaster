@@ -52,7 +52,7 @@
 .am-local-home .am-master-short>small{font-size:11px;color:#bbaa9b}
 .am-local-home .am-masters-all{display:block;border:1px solid #cc9b5b94;color:#eab572;border-radius:8px;margin-top:7px;padding:11px 9px;text-align:center;font-size:13px}
 .am-local-home .am-masters-demo{color:#a09388;text-align:center;font-size:10px}
-.am-workshop-discussion{display:none}
+
 @media(min-width:901px){
  .am-local-home .am-desktop-shell.am-desktop-home{grid-template-columns:clamp(210px,17.35vw,275px) minmax(0,1fr);gap:0;max-width:1820px;padding:0;margin:0 auto}
  .am-local-home .am-desktop-rail{top:66px;max-height:calc(100vh - 66px);min-height:calc(100vh - 66px);padding:20px 14px 20px;gap:14px;border:0;border-right:1px solid #9c80613b;border-radius:0;background:linear-gradient(150deg,#1d1918,#151313);box-shadow:none}
@@ -67,7 +67,7 @@
  .am-local-home .head-inner{max-width:1820px;padding:0 24px;gap:clamp(18px,2vw,32px)}
  .am-local-home .head-actions{flex:1;margin-left:0;gap:20px}
  .am-local-home .am-header-region{margin-right:auto;border-radius:8px;background:#26201e;border-color:#9477594b}
- .am-local-home .am-workshop-discussion{display:grid;place-items:center}
+
  .am-desktop-ready .am-local-home header .head-actions a[aria-label="Профиль"]{display:grid!important;place-items:center}
  .am-local-home .head-avatar{width:34px;height:34px}
  .am-local-home .am-desktop-home .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:none;padding:0 17px 30px!important;margin:0!important}

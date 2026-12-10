@@ -21,7 +21,7 @@
   const ownProfile={client:'profile',mechanic:'mechanic',sto:'sto',admin:'admin-profile'}[role];
   for(const entry of document.querySelectorAll('header a[aria-label="Профиль"]')){entry.href=url(ownProfile);const image=entry.querySelector('img');if(image&&isProvider)image.src=base+'assets/master.webp';}
   const groups={
-    home:['home','discussion','post','request','diagnostic'],
+    home:['home','post','request','diagnostic'],
     catalog:['services','service','mechanics','mechanic','sto','prices','empty'],
     create:['create','create-question','create-known','create-service','published'],
     orders:['orders','my-orders','my-offers','estimate','compare','offer','contacts']
@@ -29,8 +29,7 @@
   const from=new URLSearchParams(location.search).get('from');
   const detail=['request','diagnostic','post'].includes(page),isDraft=new URLSearchParams(location.search).has('photoDraft'),fromOrders=detail&&!isDraft&&(from==='my-orders'||(from==='orders'&&isProvider)),fromOffers=detail&&from==='my-offers'&&isProvider;
   const active=isDraft?'create':fromOrders||fromOffers?'orders':Object.keys(groups).find(k=>groups[k].includes(page))||'cabinet';
-  document.querySelectorAll('.am-workshop-discussion').forEach(x=>x.remove());
-  if(detail){const back=document.querySelector('main .crumb a');if(back){back.href=isDraft?url('create'):fromOrders||fromOffers?url(from):from==='discussions'?'preview-v3/?feed=discussions':from==='requests'?'preview-v3/?feed=requests':url('home');back.textContent=isDraft?'Создать публикацию':fromOffers?'Мои предложения':fromOrders?(from==='orders'?'Доступные заявки':'Мои заказы'):'Лента'}}
+  if(detail){const back=document.querySelector('main .crumb a');if(back){back.href=isDraft?url('create'):fromOrders||fromOffers?url(from):from==='requests'?'preview-v3/?feed=requests':url('home');back.textContent=isDraft?'Создать публикацию':fromOffers?'Мои предложения':fromOrders?(from==='orders'?'Доступные заявки':'Мои заказы'):from==='requests'?'Заявки рядом':'Лента'}}
   if(page==='post'){const commentSection=[...document.querySelectorAll('main section')].find(x=>x.querySelector('h2')?.textContent.startsWith('Комментарии'));if(commentSection)commentSection.id='comments';}
   const path={
     home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',
