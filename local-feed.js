@@ -675,6 +675,7 @@ function localOffersFor(requestId){const stored=read(demoOffersKey,{});return ['
 function totalOfferCount(r){return (r.offers||0)+localOffersFor(r.id).length}
 function sentOffers(rr=role()){const stored=read(demoOffersKey,{});const local=Array.isArray(stored[rr])?stored[rr]:[];return [...(demoOfferSeeds[rr]||[]).filter(x=>!local.some(o=>o.requestId===x.requestId)),...local];}
 function storeDemoOffer(offer){const rr=role();if(!canOffer())return false;const stored=read(demoOffersKey,{}),old=Array.isArray(stored[rr])?stored[rr]:[];return write(demoOffersKey,{...stored,[rr]:[...old.filter(x=>x.requestId!==offer.requestId),offer]})}
+function removeDemoOffer(id){if(!canOffer()||!id.startsWith('local-'))return false;const rr=role(),stored=read(demoOffersKey,{}),items=Array.isArray(stored[rr])?stored[rr]:[];return write(demoOffersKey,{...stored,[rr]:items.filter(x=>x.id!==id)})}
 function availableRequests(){return localRows(rows,loc())}
 function ownOrders(rr=role()){
  const own=findRequest('r0-0');
@@ -704,7 +705,7 @@ function mountDashboardData(){
   return
  }
  if(!['mechanic-dashboard','sto-dashboard'].includes(page))return;
- const leads=availableRequests(),offers=sentOffers(rr);fill([leads.length,offers.length,own.filter(x=>x.state==='work').length]);
+ const leads=availableRequests(),offers=sentOffers(rr);fill([leads.length,offers.length,own.filter(x=>x.state==='work').length]);const labels=$$('.metrics>div small',main);if(labels[0])labels[0].textContent='Доступных заявок';
  const matching=panelFor('Подходящие заявки');if(matching){resetPanel(matching,'Подходящие заявки');leads.slice(0,2).forEach(r=>matching.append(line(r.title,r.car+' · '+r.district,'request.html?id='+encodeURIComponent(r.id)+'&from=orders','Открыть')));if(!leads.length)matching.append(el('p','','По выбранному местоположению нет заявок.'));matching.append(a('orders.html','btn secondary','Все доступные заявки'))}
  const p=panelFor('Мои предложения')||panelFor('Заказы и предложения');if(p){resetPanel(p,'Мои предложения');offers.slice(0,2).forEach(o=>{const r=findRequest(o.requestId);if(r)p.append(line(r.title,((o.price||0)+(o.extra||0)).toLocaleString('ru-RU')+' ₽ · ожидает ответа','estimate.html?offer='+encodeURIComponent(o.id),'Смета'))});p.append(a('my-offers.html','btn secondary','Все мои предложения'));if(own.length){p.append(el('h2','','Согласованные заказы'));own.forEach(o=>p.append(line(o.title,o.detail,o.href,'Открыть')))}}
 }
@@ -718,8 +719,8 @@ function mountEstimate(){
  const fmt=n=>(Number(n)||0).toLocaleString('ru-RU')+' ₽';
  for(const [label,value] of [[r?.title||'Работы',fmt(o.price)],['Прочие работы',fmt(o.extra)],['Запчасти',o.parts],['Итого за работу',fmt((o.price||0)+(o.extra||0))]]){const row=el('div','line');row.append(el('span','',label),el('b','',value));p.append(row)}
  p.append(el('p','',o.terms));const actions=el('div','buttons');
- if(canRequest()){const own=ownOrders('client').some(x=>x.requestId===o.requestId);if(own){const choice=interactionButton('Согласовать и выбрать мастера · демо','btn');choice.addEventListener('click',()=>{if(!canRequest())return;p.append(el('p','am-picker-note','Это предпросмотр согласования. Реальный заказ и передача контактов требуют серверной части.'))},{once:true});actions.append(choice)}else if(!id)actions.append(a('contacts.html','btn','Посмотреть пример согласования · демо'));actions.append(a('compare.html','btn secondary','Сравнить'))}
- else if(canOffer()){p.append(el('p','am-picker-note','Ожидает решения автовладельца. Исполнитель не может выбрать себя.'));actions.append(a('my-offers.html','btn secondary','Мои предложения'))}
+ if(canRequest()){const own=ownOrders('client').some(x=>x.requestId===o.requestId);if(own){const choice=interactionButton('Согласовать и выбрать мастера · демо','btn');choice.addEventListener('click',()=>{if(!canRequest())return;p.append(el('p','am-picker-note','Это предпросмотр согласования. Реальный заказ и передача контактов требуют серверной части.'))},{once:true});actions.append(choice)}else if(!id)actions.append(a('contacts.html','btn','Посмотреть пример согласования · демо'));actions.append(o.requestId==='legacy'?a('compare.html','btn secondary','Сравнить'):a('request.html?id='+encodeURIComponent(o.requestId)+'#offers','btn secondary','К предложениям заявки'))}
+ else if(canOffer()){p.append(el('p','am-picker-note','Ожидает решения автовладельца. Исполнитель не может выбрать себя.'));actions.append(a('my-offers.html','btn secondary','Мои предложения'));if(o.id.startsWith('local-')){const remove=interactionButton('Отозвать локальное предложение','btn secondary');remove.addEventListener('click',()=>{if(removeDemoOffer(o.id))location.href='my-offers.html';else p.append(el('p','am-picker-note','Не удалось отозвать локальное предложение.'))});actions.append(remove)}}
  else actions.append(a('admin.html','btn secondary','К администрированию'));
  p.append(actions);main.insertBefore(heading,foot||null);main.insertBefore(p,foot||null);
 }
@@ -827,7 +828,7 @@ function mountPhotoUpload(){
  action.addEventListener('click',e=>{
   if(busy){e.preventDefault();status.textContent='Подождите, изображения ещё подготавливаются.';return}
   e.preventDefault();
-  const title=$('input[type=text]',panel)?.value||'Моя заявка',desc=$('textarea',panel)?.value||'',vehicle=$('select',panel)?.value||'';
+  const title=$('input[type=text]',panel)?.value||'',desc=$('textarea',panel)?.value||'',vehicle=$('select',panel)?.value||'';
   const fields={};for(const lab of $$('label',panel)){const key=lab.firstChild?.textContent?.trim(),control=$('input:not([type=file]),select,textarea',lab);if(key&&control&&!lab.closest('.am-form-location'))fields[key]=control.value}if(!title.trim()||!desc.trim()){status.textContent='Укажите заголовок и описание публикации.';return}const p={form:page,ownerRole:role(),title:title.trim(),desc:desc.trim(),vehicle,photos,fields,location:normalize(read('am-location-form-v44-'+(page==='create-service'?'draft-service':'draft-request'),loc()))};
   if(!draftWrite(p)){e.preventDefault();status.textContent='Браузер не смог сохранить черновик. Уменьшите количество фотографий или повторите попытку.';return}
   const href=action.getAttribute('href').split('?')[0];location.href=href+'?photoDraft=1';
@@ -847,7 +848,7 @@ function mountPhotoDraft(){
  const details=Object.entries(draft.fields||{}).filter(([key,value])=>!['Заголовок','Описание','Автомобиль'].includes(key)&&value);
  if(details.length){const section=el('div','am-draft-fields');details.forEach(([k,v])=>{const row=el('div','line');row.append(el('span','',k),el('b','',v));section.append(row)});body.append(section)}
  const gallery=fullGallery(sample);if(gallery){gallery.id='draft-gallery';body.append(el('h2','','Фотографии публикации'),gallery)}
- body.append(el('p','am-picker-note','Черновик находится только в браузере. Реальная публикация и отправка ещё не подключены.'),a(draft.form+'.html','am-new-request','Вернуться к редактированию'));
+ const actions=el('div','buttons'),discard=interactionButton('Удалить локальный черновик','btn secondary');discard.addEventListener('click',()=>{try{sessionStorage.removeItem(draftKey);location.href='create.html'}catch{body.append(el('p','am-picker-note','Не удалось удалить черновик.'))}});actions.append(a(draft.form+'.html','am-new-request','Вернуться к редактированию'),discard);body.append(el('p','am-picker-note','Черновик находится только в браузере. Реальная публикация и отправка ещё не подключены.'),actions);
  main.insertBefore(title,foot||null);main.insertBefore(body,foot||null);
 }
 /* Apply the approved workshop shell without altering the existing forms and detail logic. */

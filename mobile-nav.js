@@ -18,6 +18,8 @@
   try{sessionStorage.setItem('am-demo-role',role)}catch{}
   const current=roles[role];
   const isProvider=['mechanic','sto'].includes(role);
+  const ownProfile={client:'profile',mechanic:'mechanic',sto:'sto',admin:'admin-profile'}[role];
+  for(const entry of document.querySelectorAll('header a[aria-label="Профиль"]')){entry.href=url(ownProfile);const image=entry.querySelector('img');if(image&&isProvider)image.src=base+'assets/master.webp';}
   const groups={
     home:['home','discussion','post','request','diagnostic'],
     catalog:['services','service','mechanics','mechanic','sto','prices','empty'],

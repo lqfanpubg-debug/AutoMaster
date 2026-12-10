@@ -130,3 +130,5 @@
 .am-design-v437 .am-my-offers .am-order-board{margin:8px 0 12px}
 .am-design-v437 .am-my-offers .am-order-board-header,.am-design-v437 .am-my-offers .am-order-row{grid-template-columns:minmax(0,2fr) minmax(100px,.75fr) minmax(130px,1fr) minmax(100px,.6fr)}
 @media(max-width:720px){.am-design-v437 .am-my-offers .am-order-board-header{display:none}.am-design-v437 .am-my-offers .am-order-row{grid-template-columns:minmax(0,1fr) auto}.am-design-v437 .am-my-offers .am-order-row .am-order-state{grid-column:1;grid-row:3}.am-design-v437 .am-my-offers .am-order-row .am-order-row-action{grid-column:2;grid-row:2/4}}
+
+.am-design-v437 .am-my-offers .panel>.btn{justify-self:start;width:max-content}
