@@ -745,7 +745,6 @@ function mountClientOrders(root,main,personal){
  filters.setAttribute('role','group');filters.setAttribute('aria-label','Статус заказа');
  root.append(filters,results,note);
  const items=[['all','Все заказы','Все'],['waiting','Ожидают мастера','Поиск'],['work','В работе','В работе'],['done','Завершённые','Готово']];
- const imageByCategory={'Подвеска':'suspension.webp','ТО':'oil.webp','Трансмиссия':'clutch.webp'};
  let selected='all';const controls=[];
  function section(title,count,cls){
   const block=el('section','am-client-order-group '+cls),head=el('div','am-client-order-group-head'),h=el('h2','',title);
@@ -756,7 +755,7 @@ function mountClientOrders(root,main,personal){
  }
  function progress(x){
   const current=x.state==='work'?2:x.state==='done'?3:1;
-  const track=el('ol','am-client-order-progress');track.setAttribute('aria-label','Этапы заказа');
+  const track=el('ol','am-client-order-progress');track.dataset.stage=String(current);track.setAttribute('aria-label','Этапы заказа');
   for(const [i,label] of ['Заявка','Поиск','Ремонт','Готово'].entries()){
    const step=el('li','am-client-order-step'+(i<current?' is-past':i===current?' is-current':''));
    if(i===current)step.setAttribute('aria-current','step');
@@ -764,23 +763,42 @@ function mountClientOrders(root,main,personal){
   }
   return track;
  }
+ function orderSymbol(category){const symbol=el('span','am-client-order-symbol');symbol.setAttribute('aria-hidden','true');symbol.append(iconGraphic(workIcons[category]||'service'));return symbol}
+ function orderVehicle(detail){const car=el('span','am-client-order-car');car.append(vehicleGraphic(detail||''),el('span','',detail||'Автомобиль не указан'));return car}
+ function orderVisual(x,request,category){
+  const figure=el('div','am-client-order-visual'),placeholder=el('div','am-client-order-visual-fallback'),marker=el('div','am-client-order-visual-marker');
+  placeholder.setAttribute('aria-hidden','true');
+  marker.append(iconGraphic(workIcons[category]||'service'));
+  placeholder.append(marker,el('span','am-client-order-visual-caption',category||'Ремонт автомобиля'));
+  figure.append(placeholder);
+  const photo=attachments(request||x)[0];
+  if(photo){
+   const img=el('img');img.alt=photo.source==='demo'?'Демонстрационное вложение заявки':(photo.caption||'Фото пользователя');img.loading='lazy';img.decoding='async';
+   const label=el('span','am-client-order-photo-caption',photo.source==='demo'?'Демо-вложение':'Фото заявки');
+   img.addEventListener('load',()=>figure.classList.add('has-photo'),{once:true});
+   img.addEventListener('error',()=>{figure.classList.remove('has-photo');img.remove();label.remove()},{once:true});
+   figure.append(img,label);img.src=photo.url||base+'assets/'+photo.file;
+  }
+  return figure;
+ }
  function activeCard(x){
-  const request=x.requestId?findRequest(x.requestId):null,photo=imageByCategory[request?.category||x.category];
-  const card=el('article','am-client-order-active'),body=el('div','am-client-order-active-body'),title=el('h3');
+  const request=x.requestId?findRequest(x.requestId):null,category=request?.category||x.category;
+  const card=el('article','am-client-order-active'),body=el('div','am-client-order-active-body'),identity=el('div','am-client-order-active-identity'),copy=el('div','am-client-order-active-copy'),title=el('h3');
   title.append(a(x.href,'am-client-order-title',x.title));
-  body.append(status(x),title,el('p','am-client-order-car',x.detail),progress(x));
+  copy.append(title,orderVehicle(x.detail));identity.append(orderSymbol(category),copy);
+  body.append(status(x),identity,progress(x));
   const meta=[];
   if(request){const offers=totalOfferCount(request);meta.push(offers+' '+ruWord(offers,'предложение','предложения','предложений'))}
   if(x.updated&&x.updated!=='—')meta.push('Обновлено '+x.updated);
   if(meta.length)body.append(el('p','am-client-order-meta',meta.join(' · ')));
   body.append(a(x.href,'am-client-order-open','Открыть заказ ›'));card.append(body);
-  if(photo){const figure=el('div','am-client-order-visual'),img=el('img');img.src=base+'assets/'+photo;img.alt='';img.loading='lazy';img.decoding='async';figure.setAttribute('aria-hidden','true');img.addEventListener('error',()=>figure.remove(),{once:true});figure.append(img);card.append(figure)}
+  card.append(orderVisual(x,request,category));
   return card;
  }
  function historyCard(x){
-  const card=el('article','am-client-order-history'),identity=el('div','am-client-order-history-identity'),symbol=el('span','am-client-order-symbol'),copy=el('div','am-client-order-history-copy');
-  symbol.append(iconGraphic(x.category==='ТО'?'oil':'service'));
-  copy.append(a(x.href,'am-client-order-title',x.title),el('small','',x.detail));identity.append(symbol,copy);
+  const request=x.requestId?findRequest(x.requestId):null,category=request?.category||x.category;
+  const card=el('article','am-client-order-history'),identity=el('div','am-client-order-history-identity'),symbol=orderSymbol(category),copy=el('div','am-client-order-history-copy');
+  copy.append(a(x.href,'am-client-order-title',x.title),orderVehicle(x.detail));identity.append(symbol,copy);
   const state=el('div','am-client-order-history-state');state.append(status(x),el('small','',x.updated&&x.updated!=='—'?x.updated:'История работ'));
   card.append(identity,state,a(x.href,'am-client-order-history-action',x.action||'Открыть ›'));return card;
  }
