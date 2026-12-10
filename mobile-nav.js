@@ -6,8 +6,8 @@
   const url = name => name === 'home' ? 'index.html' : base + name + '.html';
   const roles = {
     client: {name:'Автовладелец', dashboard:'client-dashboard', links:[['client-dashboard','Мой кабинет'],['garage','Мой гараж'],['my-orders','Мои заказы'],['saved','Избранное'],['profile','Мой профиль'],['invite','QR-приглашения'],['settings','Настройки']]},
-    mechanic: {name:'Частный мастер',dashboard:'mechanic-dashboard',links:[['mechanic-dashboard','Кабинет мастера'],['orders','Новые заявки'],['offer','Мои предложения'],['my-orders','Мои заказы'],['create-service','Разместить услугу'],['mechanic','Публичный профиль'],['reviews','Отзывы'],['invite','QR-приглашения'],['settings','Настройки']]},
-    sto: {name:'Автосервис / СТО',dashboard:'sto-dashboard',links:[['sto-dashboard','Кабинет СТО'],['orders','Новые заявки'],['offer','Предложения'],['my-orders','Заказы СТО'],['create-service','Разместить услугу'],['sto','Публичный профиль СТО'],['reviews','Отзывы'],['invite','QR-приглашения'],['settings','Настройки']]},
+    mechanic: {name:'Частный мастер',dashboard:'mechanic-dashboard',links:[['mechanic-dashboard','Кабинет мастера'],['orders','Новые заявки'],['my-offers','Мои предложения'],['my-orders','Мои заказы'],['create-service','Разместить услугу'],['mechanic','Публичный профиль'],['reviews','Отзывы'],['invite','QR-приглашения'],['settings','Настройки']]},
+    sto: {name:'Автосервис / СТО',dashboard:'sto-dashboard',links:[['sto-dashboard','Кабинет СТО'],['orders','Новые заявки'],['my-offers','Мои предложения'],['my-orders','Заказы СТО'],['create-service','Разместить услугу'],['sto','Публичный профиль СТО'],['reviews','Отзывы'],['invite','QR-приглашения'],['settings','Настройки']]},
     admin: {name:'Администратор',dashboard:'admin',links:[['admin','Обзор площадки'],['admin-users','Пользователи'],['admin-publications','Публикации'],['admin-report','Жалобы'],['admin-profile','Профиль администратора']]}
   };
   let role='client';
@@ -22,13 +22,13 @@
     home:['home','discussion','post','request','diagnostic'],
     catalog:['services','service','mechanics','mechanic','sto','prices','empty'],
     create:['create','create-question','create-known','create-service','published'],
-    orders:['orders','my-orders','estimate','compare','offer','contacts']
+    orders:['orders','my-orders','my-offers','estimate','compare','offer','contacts']
   };
   const from=new URLSearchParams(location.search).get('from');
-  const detail=['request','diagnostic','post'].includes(page),fromOrders=detail&&(from==='my-orders'||(from==='orders'&&isProvider));
-  const active=fromOrders?'orders':Object.keys(groups).find(k=>groups[k].includes(page))||'cabinet';
+  const detail=['request','diagnostic','post'].includes(page),isDraft=new URLSearchParams(location.search).has('photoDraft'),fromOrders=detail&&!isDraft&&(from==='my-orders'||(from==='orders'&&isProvider)),fromOffers=detail&&from==='my-offers'&&isProvider;
+  const active=isDraft?'create':fromOrders||fromOffers?'orders':Object.keys(groups).find(k=>groups[k].includes(page))||'cabinet';
   document.querySelectorAll('.am-workshop-discussion').forEach(x=>x.remove());
-  if(detail){const back=document.querySelector('main .crumb a');if(back){back.href=fromOrders?url(from):from==='discussions'?'preview-v3/?feed=discussions':from==='requests'?'preview-v3/?feed=requests':url('home');back.textContent=fromOrders?(from==='orders'?'Доступные заявки':'Мои заказы'):'Лента'}}
+  if(detail){const back=document.querySelector('main .crumb a');if(back){back.href=isDraft?url('create'):fromOrders||fromOffers?url(from):from==='discussions'?'preview-v3/?feed=discussions':from==='requests'?'preview-v3/?feed=requests':url('home');back.textContent=isDraft?'Создать публикацию':fromOffers?'Мои предложения':fromOrders?(from==='orders'?'Доступные заявки':'Мои заказы'):'Лента'}}
   if(page==='post'){const commentSection=[...document.querySelectorAll('main section')].find(x=>x.querySelector('h2')?.textContent.startsWith('Комментарии'));if(commentSection)commentSection.id='comments';}
   const path={
     home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',
@@ -57,7 +57,7 @@
     section('Помощь',[['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация']])+
     '<p class="am-role-note">Демонстрационные кабинеты. Роли не являются реальной авторизацией.</p>'+section('Для проверки шаблона',[['directory','Все страницы проекта']]);
   document.body.append(nav,sheet);
-  sheet.querySelector('#am-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
+  sheet.querySelector('#am-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer','estimate','create','create-service','my-offers','compare'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
   const trigger=nav.querySelector('button');
   trigger.setAttribute('aria-expanded','false');
   trigger.addEventListener('click',()=>{sheet.showModal();trigger.setAttribute('aria-expanded','true')});
@@ -67,8 +67,8 @@
   matchMedia('(max-width:900px)').addEventListener('change',e=>{if(!e.matches&&sheet.open)sheet.close()});
   if(active==='orders'&&!detail){
     const sub=document.createElement('nav');sub.className='am-catalog-tabs am-orders-tabs';sub.setAttribute('aria-label','Разделы заказов');
-    const selected=!isProvider||['my-orders','compare','estimate','contacts','offer'].includes(page)?'my-orders':'orders';
-    sub.innerHTML=(isProvider?[['my-orders','Мои заказы'],['orders','Доступные заявки']]:[['my-orders','Мои заказы']]).map(([p,l])=>'<a href="'+url(p)+'"'+(selected===p?' aria-current="location"':'')+'>'+l+'</a>').join('');
+    const selected=isProvider&&['my-offers','offer','estimate'].includes(page)?'my-offers':!isProvider||['my-orders','compare','contacts','estimate'].includes(page)?'my-orders':'orders';
+    sub.innerHTML=(isProvider?[['my-orders','Мои заказы'],['orders','Доступные заявки'],['my-offers','Мои предложения']]:[['my-orders','Мои заказы']]).map(([p,l])=>'<a href="'+url(p)+'"'+(selected===p?' aria-current="location"':'')+'>'+l+'</a>').join('');
     document.querySelector('main')?.prepend(sub);
   }
   if(active==='catalog'){
@@ -91,7 +91,7 @@
       (active==='cabinet'?'<nav class="am-rail-sub" aria-label="Разделы кабинета"><div class="am-rail-caption">Личный кабинет</div>'+deskSub(current.links.filter(([p])=>p!==current.dashboard))+'</nav>':'')+
       '<details class="am-rail-more"'+(['help','about','directory','login','mechanic-join'].includes(page)?' open':'')+'><summary>Дополнительно</summary><nav aria-label="Дополнительные разделы" class="am-rail-sub">'+deskSub([['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация'],['mechanic-join','Стать мастером'],['directory','Все экраны проекта']])+'</nav></details>'+
       '<p class="am-desktop-demo-note">Демо-версия · данные вымышлены</p>';
-    rail.querySelector('#am-desktop-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
+    rail.querySelector('#am-desktop-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer','estimate','create','create-service','my-offers','compare'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
     layout.before(shell);shell.append(rail,workspace);
     if(home){
       const hero=document.querySelector('.hero');if(hero)workspace.append(hero);
