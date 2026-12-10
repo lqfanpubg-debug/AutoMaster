@@ -213,6 +213,19 @@ function saveHint(hint,message,kind='success'){
  }
  saveHintTimer=setTimeout(()=>{if(activeSaveHint!==hint)return;hint.classList.remove('is-visible');hint.textContent='';activeSaveHint=null;saveHintAnimation=null},2400);
 }
+function publicationCard(r,{mode='all',saved=new Set(read('am-saved-requests-v44',[])),onSaveChange,detail=false,readOnly=false}={}){
+   const card=el('article','am-request-card am-publication-card');card.dataset.id=r.id;card.dataset.kind=r.service?'service':r.standalone?'question':'request';
+   const top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author));av.setAttribute('aria-hidden','true');
+   const author=el('div','am-author'),nm=el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+(mode!=='all'&&mode!=='requests'||!r.district?r.city+(r.district?' · '+r.district:''):r.district)+(r.km==null?'':' · ≈ '+distText(r.km))));
+   const status=el('span','am-request-state');const lamp=el('span','am-status-lamp');lamp.append(iconGraphic(r.standalone?'chat':'service'),el('span','',r.service?'Услуга':r.standalone?'Вопрос':'Ищет мастера'));status.append(lamp);top.append(av,author,status);
+   const main=el('div','am-request-content'),title=el('h2',''),href=r.service?base+'service.html':r.standalone?base+'post.html'+(mode==='discussions'?'?from=discussions':''):base+'request.html?id='+encodeURIComponent(r.id)+(mode==='discussions'?'&from=discussions':mode==='requests'?'&from=requests':'');
+   title.append(a(href,'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');
+   if(!detail)copy.append(title);copy.append(requestMetadata(r),el('p','',r.description));body.append(copy);
+   const picture=detail&&!r.service?null:feedAttachment(r,href);if(picture)body.append(picture);main.append(body);
+   const footer=el('div','am-request-footer'),comments=r.service?el('span','am-count',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев')):a(href+'#comments','am-count',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев')),offers=r.service||r.standalone?null:a(href+'#offers','am-count',r.offers+' '+ruWord(r.offers,'предложение','предложения','предложений'));
+   const saveWrap=el('span','am-save-wrap'),save=el('button','am-save'),hint=el('span','am-save-hint');hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');hint.setAttribute('aria-atomic','true');saveWrap.append(save,hint);save.type='button';function syncSave(){const active=saved.has(r.id),label=active?'Удалить из избранного':'Добавить в избранное';save.setAttribute('aria-pressed',String(active));save.setAttribute('aria-label',label);save.title=label}syncSave();save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{const wasSaved=saved.has(r.id);wasSaved?saved.delete(r.id):saved.add(r.id);if(!write('am-saved-requests-v44',[...saved])){wasSaved?saved.add(r.id):saved.delete(r.id);saveHint(hint,'Не удалось изменить избранное','error');return}syncSave();saveHint(hint,wasSaved?'Удалено из избранного':'Добавлено в избранное');onSaveChange?.(r,wasSaved)});
+   comments.prepend(iconGraphic('chat'));footer.append(comments);if(offers){offers.prepend(iconGraphic('offer'));footer.append(offers)}if(r.service)footer.append(el('span','am-count',r.price));if(!readOnly&&!r.service)footer.append(saveWrap);if(!detail)footer.append(a(href,'am-open-request',r.service?'Подробнее ›':'Открыть ›'));if(r.views){const views=el('span','am-count',r.views+' просмотров');footer.insertBefore(views,footer.querySelector('.am-save-wrap')||footer.querySelector('.am-open-request'))}card.append(top,main,footer);return card;
+ }
 function mountFeedMotion(feed){
  const motionButton=$('#am-feed-motion');
  if(motionButton){
@@ -236,19 +249,7 @@ function mountFeed(container,{heading=false}={}){
 
  const saved=new Set(read('am-saved-requests-v44',[]));
  for(const t of topics)category.add(new Option(t,t));if(carFilter)[...new Set(cars.map(c=>c.split(' · ')[0]))].sort((a,b)=>a.localeCompare(b,'ru')).forEach(c=>carFilter.add(new Option(c,c)));
- const card=r=>{
-   const card=el('article','am-request-card');card.dataset.id=r.id;
-   const top=el('div','am-request-top'),av=el('span','am-initials',r.author.split(' ').map(s=>s[0]).join(''));av.setAttribute('aria-hidden','true');
-   const author=el('div','am-author'),nm=el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+(mode==='discussions'||!r.district?r.city+(r.district?' · '+r.district:''):r.district)+(r.km==null?'':' · ≈ '+distText(r.km))));
-   const status=el('span','am-request-state');if(document.body.classList.contains('am-local-home')){const lamp=el('span','am-status-lamp');lamp.append(iconGraphic(r.standalone?'chat':'service'),el('span','',r.standalone?'Вопрос':'Ищет мастера'));status.append(lamp)}else status.textContent=r.standalone?'Вопрос':'Ищет мастера';top.append(av,author,status);
-   const main=el('div','am-request-content'),title=el('h2',''),href=r.standalone?base+'post.html'+(mode==='discussions'?'?from=discussions':''):base+'request.html?id='+encodeURIComponent(r.id)+(mode==='discussions'?'&from=discussions':mode==='requests'?'&from=requests':'');
-   title.append(a(href,'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');
-   copy.append(title,requestMetadata(r),el('p','',r.description));body.append(copy);
-   const picture=feedAttachment(r,href);if(picture)body.append(picture);main.append(body);
-   const footer=el('div','am-request-footer'),comments=a(href+'#comments','am-count',r.comments+' '+plural(r.comments,'комментарий','комментария','комментариев')),offers=r.standalone?null:a(href+'#offers','am-count',r.offers+' '+plural(r.offers,'предложение','предложения','предложений'));
-   const saveWrap=el('span','am-save-wrap'),save=el('button','am-save'),hint=el('span','am-save-hint');hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');hint.setAttribute('aria-atomic','true');saveWrap.append(save,hint);save.type='button';function syncSave(){const active=saved.has(r.id),label=active?'Удалить из избранного':'Добавить в избранное';save.setAttribute('aria-pressed',String(active));save.setAttribute('aria-label',label);save.title=label}syncSave();save.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';save.addEventListener('click',()=>{const wasSaved=saved.has(r.id);wasSaved?saved.delete(r.id):saved.add(r.id);if(!write('am-saved-requests-v44',[...saved])){wasSaved?saved.add(r.id):saved.delete(r.id);saveHint(hint,'Не удалось изменить избранное','error');return}syncSave();saveHint(hint,wasSaved?'Удалено из избранного':'Добавлено в избранное')});
-   comments.prepend(iconGraphic('chat'));footer.append(comments);if(offers){offers.prepend(iconGraphic('offer'));footer.append(offers)}footer.append(saveWrap,a(href,'am-open-request','Открыть ›'));card.append(top,main,footer);return card;
- };
+ const card=r=>publicationCard(r,{mode,saved});
  function plural(n,one,few,many){return n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many}
  function render(append=false){
   if(!append){feed.replaceChildren();limit=20;
@@ -785,8 +786,8 @@ if(page==='saved'){
  if(main){
   for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.page-title,.foot'))child.remove();
   if(title)$('p',title).textContent='Публикации, которые вы сохранили на этом устройстве.';
-  const selected=new Set(read('am-saved-requests-v44',[])),list=el('div','am-catalog-list');
-  function render(){list.replaceChildren();const items=[standaloneQuestion,...rows].filter(r=>selected.has(r.id));if(!items.length)list.append(el('p','panel','Вы ещё не сохранили ни одной публикации.'));items.forEach(r=>{const card=el('article','am-catalog-card');card.append(requestMetadata(r),a(r.standalone?'post.html':'request.html?id='+r.id,'am-catalog-info',r.title),el('p','am-picker-note',r.car+' · '+r.city+' · '+r.district));const remove=el('button','am-text-button','Удалить из избранного');remove.type='button';remove.addEventListener('click',()=>{selected.delete(r.id);if(!write('am-saved-requests-v44',[...selected])){selected.add(r.id);favoriteNotice('Не удалось удалить заявку','error');return}render();favoriteNotice('Удалено из избранного')});card.append(remove);list.append(card)})}
+  const selected=new Set(read('am-saved-requests-v44',[])),list=el('div','am-publication-list am-request-feed');
+  function render(){list.replaceChildren();const items=[standaloneQuestion,...rows].filter(r=>selected.has(r.id));if(!items.length){const empty=el('section','panel am-empty-publications');empty.append(el('h2','','Пока нет сохранённых публикаций'),el('p','','Добавляйте интересные заявки и обсуждения в избранное.'),a('index.html','btn','Перейти к ленте'));list.append(empty)}items.forEach(r=>list.append(publicationCard(r,{mode:'saved',saved:selected,onSaveChange:()=>{render();favoriteNotice('Удалено из избранного')}})))}
   main.insertBefore(list,footer||null);render();
  }
 }
@@ -796,4 +797,40 @@ if(['request','diagnostic','my-orders'].includes(page)&&!canOffer())$$('main a[h
 if(page==='offer')guardOfferPage(params.get('id'));
 if(['request','diagnostic','service'].includes(page)&&params.has('photoDraft'))mountPhotoDraft();
 if(['mechanic','sto','service'].includes(page)&&params.has('pid'))mountProviderDetail(params.get('pid'));
+
+/* V4.37 — shared visual hierarchy; no change to roles, order or request logic. */
+function enhanceFilterDisclosure(host){
+ if(!host||host.querySelector('.am-filter-disclosure'))return;
+ const selects=$$('select',host);if(!selects.length)return;
+ const disclosure=el('details','am-filter-disclosure'),summary=el('summary','am-filter-trigger'),glyph=el('span','am-filter-glyph'),count=el('span','am-filter-count');
+ glyph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M10 16v4"/></svg>';
+ count.hidden=true;summary.append(glyph,el('span','','Фильтры'),count);disclosure.append(summary);
+ const panel=el('div','am-filter-panel');
+ for(const select of selects){let label=select.closest('label');if(!label||!host.contains(label)){label=el('label');label.append(el('span','',select.getAttribute('aria-label')||'Параметр'),select)}panel.append(label)}
+ const motion=host.matches('.am-feed-controls')?$('#am-feed-motion'):null;
+ if(motion)panel.append(motion);
+ const done=el('button','am-filter-done','Готово');done.type='button';done.addEventListener('click',()=>{disclosure.open=false;summary.focus()});panel.append(done);disclosure.append(panel);host.append(disclosure);
+ const update=()=>{const n=selects.filter(x=>x.id==='am-feed-sort'?x.value!==($('[data-feed-mode="discussions"]')?.hasAttribute('aria-current')?'new':'near'):x.selectedIndex>0).length;count.hidden=!n;count.textContent=n||''};
+ host.addEventListener('change',update);document.addEventListener('click',e=>{if(!disclosure.contains(e.target))disclosure.open=false;requestAnimationFrame(update)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&disclosure.open){disclosure.open=false;summary.focus()}});
+ disclosure.addEventListener('toggle',()=>{if(disclosure.open){host.querySelectorAll('details[open]').forEach(x=>{if(x!==disclosure)x.open=false});update()}});update();
+}
+function mountDesignSystem(){
+ document.body.classList.add('am-design-v437');if(home)document.body.classList.add('am-feed-page');
+ if(['post','request'].includes(page))document.body.classList.add('am-reading-page');
+ if(['create-known','create-question','create-service','add-car','offer','settings','login','mechanic-join','region'].includes(page))document.body.classList.add('am-form-page');
+ if(page==='garage')document.body.classList.add('am-garage-page');
+ if(page==='saved')document.body.classList.add('am-saved-page');
+ const service={id:'legacy-service',title:'Замена масла и фильтра',description:'Замена моторного масла и масляного фильтра. Можно со своими расходниками.',category:'ТО',car:'LADA · Renault · Kia · Hyundai',author:'Гараж Александра',minutes:60,comments:6,city:'Москва',district:'',photos:[{file:'oil.webp',caption:'Демо-вложение',source:'demo'}],service:true,price:'от 800 ₽'};
+ const post=$('main .post');
+ if(post&&page==='profile')post.replaceWith(publicationCard(standaloneQuestion,{mode:'profile'}));
+ if(post&&page==='post'){
+  post.replaceWith(publicationCard(standaloneQuestion,{mode:'profile',detail:true}));
+  const comments=$$('main .panel').find(x=>$('h2',x)?.textContent.startsWith('Комментарии'));if(comments)comments.id='comments';
+ }
+ if(post&&['mechanic','sto','service'].includes(page)&&!params.has('pid')&&!params.has('photoDraft'))post.replaceWith(publicationCard(service,{mode:'profile',detail:page==='service'}));
+ if(post&&page==='admin-report')post.replaceWith(publicationCard(legacyRequest,{mode:'profile',readOnly:true}));
+ $$('.am-feed-controls,.am-catalog-workshop-filters,.am-order-leads-controls').forEach(enhanceFilterDisclosure);
+}
+mountDesignSystem();
 })();
