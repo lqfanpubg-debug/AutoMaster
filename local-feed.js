@@ -647,17 +647,55 @@ function mountProviderDetail(id){
  main.insertBefore(title,footer||null);main.insertBefore(panel,footer||null);
 }
 /* V4.32 — orders share the workshop shell without altering the public feed. */
+/* V4.34 — personal order management and a provider-only job board. */
 function mountWorkshopOrders(){
- const main=$('main'),feed=$('#am-request-feed');if(!main||!feed)return;
+ const main=$('main'),root=$('#am-order-workspace-content'),nav=$('#am-order-workspace-nav'),title=$('#am-workspace-title'),sub=$('#am-workspace-sub'),primary=$('#am-workspace-primary');
+ if(!main||!root||!nav||!title||!sub||!primary)return;
  $('.am-desktop-shell')?.classList.add('am-desktop-home');$('.am-catalog-tabs',main)?.remove();
- if(page==='orders'){mountFeed(feed);return}
- mountFeedMotion(feed);
- const r=legacyRequest,href='request.html',card=el('article','am-request-card am-my-order-card'),top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author)),person=el('div','am-author'),status=el('span','am-request-state'),lamp=el('span','am-status-lamp');
- av.setAttribute('aria-hidden','true');person.append(el('b','',r.author),el('small','',formatTime(r.minutes)+' · '+r.city));lamp.append(iconGraphic('service'),el('span','','Ищет мастера'));status.append(lamp);top.append(av,person,status);
- const content=el('div','am-request-content'),body=el('div','am-request-body'),copy=el('div','am-request-copy'),title=el('h2');title.append(a(href,'',r.title));copy.append(title,requestMetadata(r),el('p','',r.description));body.append(copy);const photo=feedAttachment(r,href);if(photo)body.append(photo);content.append(body);
- const foot=el('div','am-request-footer'),comments=a(href+'#comments','am-count',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев')),offers=a(href+'#offers','am-count',r.offers+' '+ruWord(r.offers,'предложение','предложения','предложений'));comments.prepend(iconGraphic('chat'));offers.prepend(iconGraphic('offer'));foot.append(comments,offers,a(href,'am-open-request','Открыть ›'));
- const actions=el('div','am-my-order-actions');actions.append(a('estimate.html','am-catalog-action','Согласованная смета ›'));if(canOffer())actions.append(a('offer.html','am-catalog-action','Предложить цену ›'));card.append(top,content,foot,actions);feed.append(card);
- const done=$('#am-completed-orders');if(done){const item=el('article','am-request-card am-my-order-completed'),row=el('div','am-completed-order-top'),heading=el('div','am-completed-order-heading'),state=el('span','am-order-done');state.append(el('span','am-order-done-mark','✓'),el('span','','Завершён'));heading.append(el('h3','','Замена масла'),el('p','am-completed-order-car','LADA Largus'));row.append(heading,state);const metadata=el('div','am-request-metadata');metadata.append(categoryBadge('ТО'),vehicleBadge('LADA Largus'));const bottom=el('div','am-my-order-actions');bottom.append(a('reviews.html','am-catalog-action','Оставить отзыв ›'));item.append(row,metadata,bottom);done.append(item)}
+ const provider=canOffer(),currentRole=role(),available=provider&&page==='orders';
+ title.textContent=available?'Доступные заявки':'Мои заказы';
+ sub.textContent=available?'Открытые заявки автовладельцев, по которым вы можете предложить условия ремонта.':provider?'Ваши предложения, согласованные работы и история заказов.':currentRole==='admin'?'Личные заказы не относятся к административному кабинету.':'Следите за своими заявками, ходом ремонта и завершёнными работами.';
+ document.title=title.textContent+' — АвтоМастер';
+ if(provider){
+  nav.hidden=false;
+  for(const [path,label,isCurrent] of [['my-orders.html','Мои заказы',!available],['orders.html','Доступные заявки',available]]){const link=a(path,'',label);if(isCurrent)link.setAttribute('aria-current','page');nav.append(link)}
+ }
+ if(currentRole==='client')primary.append(a('create.html','am-order-primary','＋ Создать заявку'));
+ else if(provider)primary.append(a(available?'my-orders.html':'orders.html','am-order-primary',available?'Мои заказы ›':'Найти заявку ›'));
+ else primary.append(a('admin.html','am-order-primary','К администрированию ›'));
+ const states={waiting:{label:'Ожидает решения',cls:'waiting'},work:{label:'В работе',cls:'work'},done:{label:'Завершён',cls:'done'}};
+ function badge(text,kind){const b=el('span','am-order-state am-order-state-'+kind);b.append(el('span','am-order-state-dot'),el('span','',text));return b}
+ function board(columns,items,rowFor,empty){
+  const box=el('section','am-order-board'),header=el('div','am-order-board-header');columns.forEach(x=>header.append(el('span','',x)));box.append(header);
+  if(!items.length)box.append(el('p','am-order-empty',empty));else items.forEach(item=>box.append(rowFor(item)));return box
+ }
+ function cellTitle(label,details,href){const cell=el('div','am-order-cell-title');cell.append(href?a(href,'am-order-row-name',label):el('b','am-order-row-name',label),el('small','',details));return cell}
+ function personalRow(x){
+  const row=el('article','am-order-row');row.append(cellTitle(x.title,x.detail,x.href),badge(x.status,x.state),el('span','am-order-row-time',x.updated||'—'),a(x.href,'am-order-row-action',x.action||'Открыть ›'));return row
+ }
+ if(!available){
+  const own=rows.find(r=>r.id==='r0-0');
+  const personal=currentRole==='client'?[{title:own.title,detail:own.car,href:'request.html?id='+own.id,status:'Ищет мастера',state:'waiting',updated:formatTime(own.minutes),action:'Открыть ›'},{title:'Замена масла',detail:'LADA Largus',href:'reviews.html',status:'Завершён',state:'done',updated:'—',action:'Оставить отзыв ›'}]:currentRole==='mechanic'?[{title:'Смета №1042',detail:'Предложение · 6 500 ₽',href:'estimate.html',status:'Ожидает ответа',state:'waiting',updated:'—',action:'Смета ›'},{title:'Согласованные работы',detail:'Демонстрационный заказ · контакты после выбора',href:'contacts.html',status:'Согласовано',state:'work',updated:'—',action:'Контакты ›'}]:currentRole==='sto'?[{title:'Замена сцепления',detail:'Ford Focus III · предложение 8 000 ₽',href:'request.html',status:'На согласовании',state:'waiting',updated:'—',action:'Заявка ›'}]:[];
+  const filters=el('div','am-order-status-filters'),results=el('div','am-order-results'),note=el('p','am-order-demo-note','Демонстрационный список — реальные данные заказов и история пока не подключены.');root.append(filters,results,note);
+  let selected='all';const items=[['all','Все мои'],['waiting',provider?'Ожидают ответа':'Ожидают мастера'],['work','В работе'],['done','Завершённые']];
+  function render(){
+   filters.replaceChildren();items.forEach(([key,label])=>{const btn=el('button','am-order-filter');btn.type='button';btn.setAttribute('aria-pressed',String(selected===key));btn.append(el('span','',label),el('b','',String(key==='all'?personal.length:personal.filter(x=>x.state===key).length)));btn.addEventListener('click',()=>{selected=key;render()});filters.append(btn)});
+   results.replaceChildren(board(['Заказ','Статус','Обновление','Действие'],personal.filter(x=>selected==='all'||x.state===selected),personalRow,'В этом разделе пока нет заказов.'));
+  }
+  render();return
+ }
+ const l=loc(),filterBox=el('section','am-catalog-filterbox am-order-leads-filters'),head=el('div','am-catalog-filter-head'),filters=el('div','am-order-leads-controls'),count=el('p','am-order-list-count'),result=el('div','am-order-results'),more=el('button','am-more','Показать ещё 20');
+ head.append(el('h2','','Подбор доступных работ'),a(regionURL(),'am-catalog-location','⌖ '+labelOf(l)+' · Изменить ›'));filterBox.append(head,filters);
+ const q=el('input');q.type='search';q.placeholder='Автомобиль, работа или район';const cat=el('select');cat.add(new Option('Все работы',''));topics.forEach(t=>cat.add(new Option(t,t)));const sort=el('select');[['near','Сначала ближе'],['new','Сначала новые'],['few','Меньше предложений']].forEach(([v,t])=>sort.add(new Option(t,v)));
+ for(const [label,control] of [['Поиск',q],['Специализация',cat],['Сортировка',sort]]){const lab=el('label');lab.append(el('span','',label),control);filters.append(lab)}
+ more.type='button';root.append(filterBox,count,result,more,el('p','am-order-demo-note','Доступные заявки — демонстрационные публикации. Заказ появится в личном списке после согласования условий.'));
+ let limit=20;
+ function leadRow(r){const href='request.html?id='+encodeURIComponent(r.id),row=el('article','am-order-row am-order-lead-row');row.append(cellTitle(r.title,r.car+' · '+r.district,href),el('span','am-order-lead-category',r.category),el('div','am-order-lead-time',formatTime(r.minutes)+' · '+r.offers+' '+ruWord(r.offers,'предложение','предложения','предложений')),a(href,'am-order-row-action','Посмотреть ›'));return row}
+ function render(reset=true){
+  if(reset)limit=20;const needle=q.value.trim().toLocaleLowerCase('ru'),items=localRows(rows,l).filter(r=>(!cat.value||r.category===cat.value)&&(!needle||[r.title,r.car,r.district,r.category].join(' ').toLocaleLowerCase('ru').includes(needle))).sort((a,b)=>sort.value==='few'?a.offers-b.offers||a.minutes-b.minutes:sort.value==='new'?a.minutes-b.minutes:(a.km??0)-(b.km??0)||Number(b.nearDistrict)-Number(a.nearDistrict)||a.minutes-b.minutes);
+  count.textContent='Показано '+Math.min(items.length,limit)+' из '+items.length+' · '+labelOf(l);result.replaceChildren(board(['Работа и автомобиль','Специализация','Активность','Действие'],items.slice(0,limit),leadRow,'Нет заявок по этим условиям.'));more.hidden=limit>=items.length;
+ }
+ q.addEventListener('input',()=>render());[cat,sort].forEach(x=>x.addEventListener('change',()=>render()));more.addEventListener('click',()=>{limit+=20;render(false)});render();
 }
 
 function buildOrders(){

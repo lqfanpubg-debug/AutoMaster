@@ -17,6 +17,7 @@
   if(page.startsWith('admin-'))role='admin';
   try{sessionStorage.setItem('am-demo-role',role)}catch{}
   const current=roles[role];
+  const isProvider=['mechanic','sto'].includes(role);
   const groups={
     home:['home','discussion','post'],
     catalog:['services','service','mechanics','mechanic','sto','prices','empty'],
@@ -38,7 +39,7 @@
   const cur=(key)=>key===active?' aria-current="location"':'';
   const link=(key,label,target)=>'<a class="am-tab'+(key==='create'?' am-create':'')+'"'+cur(key)+' href="'+url(target)+'">'+icon(key)+'<span>'+label+'</span></a>';
   const nav=document.createElement('nav');nav.className='am-bottom';nav.setAttribute('aria-label','Основная мобильная навигация');
-  nav.innerHTML=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы',role==='client'?'my-orders':'orders')+'<button type="button" class="am-tab" aria-haspopup="dialog" aria-controls="am-cabinet"'+cur('cabinet')+'>'+icon('cabinet')+'<span>Кабинет</span></button>';
+  nav.innerHTML=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы','my-orders')+'<button type="button" class="am-tab" aria-haspopup="dialog" aria-controls="am-cabinet"'+cur('cabinet')+'>'+icon('cabinet')+'<span>Кабинет</span></button>';
   const hdr=document.createElement('div');hdr.className='am-mobile-head';
   hdr.innerHTML=(home?'<button type="button" class="am-search" aria-label="Поиск по ленте">'+icon('search')+'</button>':'')+'<a href="'+url('region')+'" aria-label="Выбрать регион">'+icon('region')+'</a><a href="'+url('notifications')+'" class="am-alert" aria-label="Уведомления">'+icon('bell')+'</a>';
   document.querySelector('.head-inner')?.append(hdr);
@@ -47,7 +48,7 @@
   const section=(title,links)=>'<h3>'+title+'</h3><div class="am-sheet-links">'+links.map(([target,label,tail])=>'<a class="am-sheet-link" href="'+url(target)+'"'+(page===target?' aria-current="page"':'')+'><span>'+label+'</span><small>'+(tail||'›')+'</small></a>').join('')+'</div>';
   sheet.innerHTML='<div class="am-sheet-head"><div><h2 id="am-cabinet-title">Мой кабинет</h2><p class="am-role-label">'+current.name+'</p></div><button class="am-dismiss" type="button" aria-label="Закрыть" autofocus>×</button></div>'+
     '<div class="am-role-picker"><label for="am-role-select">Демо-роль</label><select id="am-role-select">'+Object.entries(roles).map(([k,r])=>'<option value="'+k+'"'+(k===role?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>'+section('Личные разделы',current.links)+
-    section('Площадка',[['orders','Все заявки на ремонт'],['discussion','Обсуждения'],['mechanics','Найти мастера'],['services','Услуги и цены'],['prices','Статистика цен'],['region','Регион'],['notifications','Уведомления']].filter(([p])=>!current.links.some(([q])=>p===q)))+
+    section('Площадка',[...(isProvider?[['orders','Доступные заявки']]:[]),['discussion','Обсуждения'],['mechanics','Найти мастера'],['services','Услуги и цены'],['prices','Статистика цен'],['region','Регион'],['notifications','Уведомления']].filter(([p])=>!current.links.some(([q])=>p===q)))+
     section('Помощь',[['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация']])+
     '<p class="am-role-note">Демонстрационные кабинеты. Роли не являются реальной авторизацией.</p>'+section('Для проверки шаблона',[['directory','Все страницы проекта']]);
   document.body.append(nav,sheet);
@@ -61,8 +62,8 @@
   matchMedia('(max-width:900px)').addEventListener('change',e=>{if(!e.matches&&sheet.open)sheet.close()});
   if(active==='orders'){
     const sub=document.createElement('nav');sub.className='am-catalog-tabs am-orders-tabs';sub.setAttribute('aria-label','Разделы заказов');
-    const selected=['my-orders','compare','estimate','contacts','offer'].includes(page)?'my-orders':'orders';
-    sub.innerHTML=[['orders','Все заявки'],['my-orders','Мои заказы']].map(([p,l])=>'<a href="'+url(p)+'"'+(selected===p?' aria-current="location"':'')+'>'+l+'</a>').join('');
+    const selected=!isProvider||['my-orders','compare','estimate','contacts','offer'].includes(page)?'my-orders':'orders';
+    sub.innerHTML=(isProvider?[['my-orders','Мои заказы'],['orders','Доступные заявки']]:[['my-orders','Мои заказы']]).map(([p,l])=>'<a href="'+url(p)+'"'+(selected===p?' aria-current="location"':'')+'>'+l+'</a>').join('');
     document.querySelector('main')?.prepend(sub);
   }
   if(active==='catalog'){
@@ -78,7 +79,7 @@
     const shell=document.createElement('div');shell.className='am-desktop-shell'+(home?' am-desktop-home':'');
     const rail=document.createElement('aside');rail.className='am-desktop-rail';
     const workspace=document.createElement('div');workspace.className='am-desktop-workspace';
-    const desktopLinks=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы',role==='client'?'my-orders':'orders')+link('cabinet','Кабинет',current.dashboard);
+    const desktopLinks=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы','my-orders')+link('cabinet','Кабинет',current.dashboard);
     const deskSub=(links)=>links.map(([p,l])=>'<a href="'+url(p)+'"'+(page===p?' aria-current="page"':'')+'><span>'+l+'</span><span aria-hidden="true">›</span></a>').join('');
     rail.innerHTML='<div class="am-rail-caption">Основное меню</div><nav class="am-desktop-nav" aria-label="Основная навигация">'+desktopLinks+'</nav>'+
       '<div class="am-desktop-role"><label for="am-desktop-role-select">Демо-режим</label><select id="am-desktop-role-select" aria-label="Выбрать демо-роль">'+Object.entries(roles).map(([k,r])=>'<option value="'+k+'"'+(k===role?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>'+
