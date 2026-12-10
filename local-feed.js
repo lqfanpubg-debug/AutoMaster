@@ -618,7 +618,7 @@ function mountRequestDetail(id){
  const known=['ТО','Тормоза','Трансмиссия'].includes(r.category)&&/Замена|Заменить/.test(r.title);
  const offerList=el('div','am-offer-list');
  const fmt=n=>n.toLocaleString('ru-RU')+' ₽';
- for(let i=0;i<r.offers;i++){
+ for(let i=0;i<(r.id==='legacy'?0:r.offers);i++){
   const p=localProviders[i%localProviders.length],card=el('article','am-offer-card'),top=el('div','am-offer-top'),info=el('div','am-person-info'),line=el('div','am-person-line');
   const badge=p.type==='СТО'?'СТО':'Мастер';
   line.append(a(providerURL(p),'am-person-link',p.name),roleTag(badge,p.type==='СТО'?'sto':'mechanic'));
@@ -630,7 +630,7 @@ function mountRequestDetail(id){
   const detail=el('details','am-offer-expand'),summary=el('summary','','Состав предложения');detail.append(summary,el('p','',known?'Указана только стоимость работы. Запчасти и непредвиденные операции не включены.':'Указана ориентировочная стоимость осмотра или начального этапа. Ремонт рассчитывается отдельно.'),el('p','am-picker-note','Цена и сроки — вымышленные примеры. Дополнительные работы согласуются отдельно.'));
   card.append(top,terms,meta,detail);offerList.append(card)
  }
- for(const o of localOffersFor(r.id)){const card=el('article','am-offer-card'),top=el('div','am-offer-top'),info=el('div','am-person-info'),line=el('div','am-person-line');line.append(el('b','',o.provider),roleTag(o.rr==='sto'?'СТО':'Мастер',o.rr));info.append(line,el('small','','Локальное демо-предложение'));const price=el('div','am-offer-price');price.append(el('small','','Предварительная смета'),el('strong','',fmt((o.price||0)+(o.extra||0))));top.append(el('span','am-community-avatar am-provider-avatar',initials(o.provider)),info,price);card.append(top,el('p','am-offer-copy',o.terms));if(canRequest()&&ownOrders('client').some(x=>x.requestId===r.id)||canOffer()&&o.rr===role())card.append(a('estimate.html?offer='+encodeURIComponent(o.id),'am-open-request','Смета ›'));offerList.append(card)}
+ for(const o of (r.id==='legacy'?legacyOffers():localOffersFor(r.id))){const card=el('article','am-offer-card'),top=el('div','am-offer-top'),info=el('div','am-person-info'),line=el('div','am-person-line');const providerLink=o.rr==='sto'?'sto.html':o.rr==='mechanic'?'mechanic.html':null;line.append(providerLink?a(providerLink,'am-person-link',o.provider):el('b','',o.provider),roleTag(o.rr==='sto'?'СТО':'Мастер',o.rr==='sto'?'sto':'mechanic'));info.append(line,el('small','',o.id.startsWith('local-')?'Локальное демо-предложение':'Демонстрационное предложение'));const price=el('div','am-offer-price');price.append(el('small','','Предварительная смета'),el('strong','',fmt((o.price||0)+(o.extra||0))));top.append(el('span','am-community-avatar am-provider-avatar',initials(o.provider)),info,price);card.append(top,el('p','am-offer-copy',o.terms));if(canRequest()||role()==='admin'||canOffer()&&o.rr===role())card.append(a('estimate.html?offer='+encodeURIComponent(o.id),'am-open-request','Смета ›'));offerList.append(card)}
  offers.append(offerList);
  const comments=commentSection(r,localProviders);
  for(const block of [head,details,offers,comments])main.insertBefore(block,footer||null);
@@ -672,7 +672,8 @@ const demoGarage=[{title:'LADA Largus',detail:'2019 · 1.6 (8V)'},{title:'Ford F
 const demoOfferSeeds={mechanic:[{id:'1042',requestId:'legacy',price:6500,extra:0,terms:'Замена комплекта, 4–6 часов. Дополнительные работы только по согласованию.',parts:'Запчасти клиента',provider:'Гараж Александра'}],sto:[{id:'1043',requestId:'legacy',price:8000,extra:0,terms:'Работа по записи, до одного дня. Дополнительные работы по согласованию.',parts:'Запчасти клиента',provider:'Автосервис Мотор'}]};
 const demoOffersKey='am-demo-sent-offers-v439';
 function localOffersFor(requestId){const stored=read(demoOffersKey,{});return ['mechanic','sto'].flatMap(rr=>(Array.isArray(stored[rr])?stored[rr]:[]).filter(o=>o.requestId===requestId).map(o=>({...o,rr})))}
-function totalOfferCount(r){return (r.offers||0)+localOffersFor(r.id).length}
+function legacyOffers(){return [...sentOffers('mechanic').filter(o=>o.requestId==='legacy').map(o=>({...o,rr:'mechanic'})),...sentOffers('sto').filter(o=>o.requestId==='legacy').map(o=>({...o,rr:'sto'})),{id:'1044',requestId:'legacy',provider:'Мастер Сергей',price:7200,extra:0,parts:'Запчасти клиента',terms:'Замена комплекта, около 6 часов. Дополнительные работы только по согласованию.',rr:'other'}]}
+function totalOfferCount(r){return r.id==='legacy'?legacyOffers().length:(r.offers||0)+localOffersFor(r.id).length}
 function sentOffers(rr=role()){const stored=read(demoOffersKey,{});const local=Array.isArray(stored[rr])?stored[rr]:[];return [...(demoOfferSeeds[rr]||[]).filter(x=>!local.some(o=>o.requestId===x.requestId)),...local];}
 function storeDemoOffer(offer){const rr=role();if(!canOffer())return false;const stored=read(demoOffersKey,{}),old=Array.isArray(stored[rr])?stored[rr]:[];return write(demoOffersKey,{...stored,[rr]:[...old.filter(x=>x.requestId!==offer.requestId),offer]})}
 function removeDemoOffer(id){if(!canOffer()||!id.startsWith('local-'))return false;const rr=role(),stored=read(demoOffersKey,{}),items=Array.isArray(stored[rr])?stored[rr]:[];return write(demoOffersKey,{...stored,[rr]:items.filter(x=>x.id!==id)})}
@@ -711,7 +712,7 @@ function mountDashboardData(){
 }
 
 function mountEstimate(){
- const main=$('main'),foot=$('.foot',main),rr=role(),id=params.get('offer'),offers=canOffer()?sentOffers(rr):[...sentOffers('mechanic'),...sentOffers('sto')];
+ const main=$('main'),foot=$('.foot',main),rr=role(),id=params.get('offer'),offers=canOffer()?sentOffers(rr):[...sentOffers('mechanic'),...sentOffers('sto'),legacyOffers().find(x=>x.rr==='other')];
  const o=id?offers.find(x=>x.id===id):canOffer()?offers[0]:demoOfferSeeds.mechanic[0];if(!o){showRoleNotice('Смета недоступна','Смета не найдена в выбранной демо-роли.',canOffer()?'my-offers.html':'index.html','Вернуться');return}
  const r=findRequest(o.requestId),heading=el('div','page-title'),p=el('section','panel am-detail');resetMain(main);const title=o.id.startsWith('local-')?'Предварительная смета':'Смета №'+o.id;
  heading.append(el('h1','',title),el('p','',o.provider+' · '+(r?.title||'Работы')+' · демо'));document.title=title+' — АвтоМастер';const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=title;
@@ -901,13 +902,16 @@ function enhanceFilterDisclosure(host){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&disclosure.open){disclosure.open=false;summary.focus()}});
  disclosure.addEventListener('toggle',()=>{if(disclosure.open){host.querySelectorAll('details[open]').forEach(x=>{if(x!==disclosure)x.open=false});update()}});update();
 }
+function mountLegacyCompare(){const table=$('main table');if(!table)return;const offers=legacyOffers(),fmt=n=>(Number(n)||0).toLocaleString('ru-RU')+' ₽';const thead=$('thead tr',table),body=$('tbody',table);if(!thead||!body)return;thead.replaceChildren(el('th','','Работа'),...offers.map(o=>el('th','',o.provider)));body.replaceChildren();for(const [label,values] of [['Замена сцепления',offers.map(o=>fmt(o.price))],['Прочие работы',offers.map(o=>fmt(o.extra))],['Запчасти',offers.map(o=>o.parts)],['Условия',offers.map(o=>o.terms)],['Итого',offers.map(o=>fmt(o.price+o.extra))]]){const row=el('tr');row.append(el('td','',label),...values.map(v=>el('td','',v)));body.append(row)}const link=$('main a[href="estimate.html"]');if(link){link.href='request.html?id=legacy#offers';link.textContent='К предложениям заявки'}}
 function mountDesignSystem(){
+ if(page==='compare')mountLegacyCompare();
  document.body.classList.add('am-design-v437');if(home)document.body.classList.add('am-feed-page');
  if(['post','request','diagnostic'].includes(page))document.body.classList.add('am-reading-page');
  if(['create-known','create-question','create-service','add-car','offer','settings','login','mechanic-join','region'].includes(page))document.body.classList.add('am-form-page');
  if(page==='garage')document.body.classList.add('am-garage-page');
  if(page==='saved')document.body.classList.add('am-saved-page');
  const isSto=page==='sto'||(page==='service'&&params.get('provider')==='sto');const service={id:isSto?'legacy-sto-service':'legacy-service',href:'service.html'+(isSto?'?provider=sto':''),authorHref:isSto?'sto.html':'mechanic.html',title:'Замена масла и фильтра',description:'Замена моторного масла и масляного фильтра. Можно со своими расходниками.',category:'ТО',car:'LADA · Renault · Kia · Hyundai',author:isSto?'Автосервис Мотор':'Гараж Александра',minutes:60,comments:6,city:'Москва',district:'',photos:[{file:'oil.webp',caption:'Демо-вложение',source:'demo'}],service:true,price:'от 800 ₽'};
+ if(page==='service'&&!params.has('pid')&&!params.has('photoDraft')){const sub=$('main .page-title p');if(sub)sub.textContent=service.author+' · Москва';const link=$('main a[href="mechanic.html"]');if(link){link.href=service.authorHref;link.textContent=isSto?'Профиль СТО':'Профиль мастера'}}
  const post=$('main [data-am-publication]');
  if(post&&page==='profile')post.replaceWith(publicationCard(standaloneQuestion,{mode:'profile'}));
  if(post&&page==='post'){
