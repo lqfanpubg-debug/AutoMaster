@@ -453,6 +453,47 @@ function mountWorkshopSection(){
  [cat,sort].forEach(e=>e.addEventListener('change',()=>render()));search.addEventListener('input',()=>render());more.addEventListener('click',()=>{limit+=12;render(true)});reset.addEventListener('click',()=>{cat.value='';sort.selectedIndex=0;search.value='';render()});render();
 }
 
+/* V4.29 — separate catalogue workspace with shared navigation & palette. */
+function mountWorkshopCatalog(){
+ const main=$('main'),l=loc();if(!main)return;
+ $('.am-desktop-shell')?.classList.add('am-desktop-home');
+ $('.am-catalog-tabs',main)?.remove();
+ if(page==='prices'){
+  const model=$('#am-price-model'),work=$('#am-price-work'),region=$('#am-price-region'),result=$('#am-price-result');if(!model||!work||!region||!result)return;
+  region.textContent=l.city;
+  function show(){
+   result.replaceChildren();const sample=model.value==='LADA Largus'&&work.value==='oil'&&l.city==='Москва';
+   result.append(el('div','am-catalog-demo-pill','Демонстрационная статистика'),el('h2','',sample?'Замена масла':'Нет статистики по выбранным условиям'),el('p','am-price-sub',model.value+' · '+l.city));
+   if(sample){
+    const value=el('div','am-price-range');value.append(el('strong','','800–1 500 ₽'),el('span','','Ориентир за работу'));result.append(value);
+    const scale=el('div','am-price-scale');scale.setAttribute('aria-hidden','true');scale.append(el('span'),el('span'));result.append(scale);
+   }
+   result.append(el('p','am-price-note',sample?'Это пример диапазона из демо, а не реальные рыночные данные. Окончательная стоимость зависит от объёма работ.':'Для этой комбинации в демо нет данных. В рабочей версии здесь будут учитываться предложения мастеров и фактические цены.'));
+   const links=el('div','am-price-links');links.append(a('services.html','am-catalog-action','Посмотреть услуги ›'),a('mechanics.html','am-catalog-action','Найти мастера ›'));result.append(links)
+  }
+  [model,work].forEach(x=>x.addEventListener('change',show));show();return;
+ }
+ const list=$('#am-catalog-list'),cat=$('#am-catalog-category'),type=$('#am-catalog-type'),sort=$('#am-catalog-sort'),search=$('#am-catalog-search'),count=$('#am-catalog-count'),reset=$('#am-catalog-reset');if(!list||!cat||!type||!sort||!search||!count||!reset)return;
+ const services=page==='services';topics.forEach(t=>cat.add(new Option(t,t)));
+ function cardFor(p){
+  const href=services?'service.html?pid='+encodeURIComponent(p.id):providerURL(p),spec=workshopServiceSpecs[p.category],card=el('article','am-catalog-card am-catalog-workshop-card'),head=el('div','am-catalog-card-top'),title=el('h2'),description=el('p','am-catalog-card-description'),bottom=el('div','am-catalog-card-bottom');
+  const identity=el('div','am-catalog-person'),avatar=el('span','am-catalog-person-avatar',p.type==='СТО'?'СТО':initials(p.name)),person=el('div','am-catalog-person-copy');avatar.setAttribute('aria-hidden','true');
+  person.append(services?a(providerURL(p),'am-catalog-person-name',p.name):el('b','am-catalog-person-name',p.type),el('small','',p.district+(p.km===null?'':' · ≈ '+distText(p.km))));identity.append(avatar,person);
+  if(services){
+   head.append(categoryBadge(p.category),el('span','am-catalog-kind',p.type));title.append(a(href,'',spec[0]));description.textContent=spec[1];card.append(head,title,description,identity,starRating(p));bottom.append(el('span','am-catalog-card-price','Цена после уточнения'),a(href,'am-catalog-action','Подробнее ›'));
+  }else{
+   head.append(avatar,el('span','am-catalog-kind',p.type));title.append(a(href,'',p.name));description.textContent=p.district+(p.km===null?'':' · ≈ '+distText(p.km));card.append(head,title,description,categoryBadge(p.category),starRating(p));bottom.append(a(href,'am-catalog-action','Профиль ›'))
+  }
+  card.append(bottom);return card;
+ }
+ function render(){
+  const q=search.value.trim().toLocaleLowerCase('ru'),ps=localRows(providers,l).filter(p=>(!cat.value||p.category===cat.value)&&(!type.value||p.type===type.value)&&(!q||[p.name,p.type,p.category,p.district,...workshopServiceSpecs[p.category]].join(' ').toLocaleLowerCase('ru').includes(q))).sort((a,b)=>sort.value==='rating'?Number(b.rating)-Number(a.rating)||b.count-a.count:(a.km??0)-(b.km??0)||Number(b.nearDistrict)-Number(a.nearDistrict));
+  list.replaceChildren();ps.forEach(p=>list.append(cardFor(p)));if(!ps.length)list.append(el('p','am-catalog-empty','Ничего не найдено. Измените фильтры или местоположение.'));
+  count.textContent='Найдено: '+ps.length+' · '+labelOf(l);reset.hidden=!q&&!cat.value&&!type.value&&sort.value==='near';
+ }
+ [cat,type,sort].forEach(x=>x.addEventListener('change',render));search.addEventListener('input',render);reset.addEventListener('click',()=>{search.value='';cat.value='';type.value='';sort.value='near';render()});render();
+}
+
 function mountCatalog(){
  const main=$('main');if(!main)return;const l=loc(),isServices=page==='services';
  const title=$('.page-title',main),footer=$('.foot',main);
@@ -671,7 +712,7 @@ if(home)mountFeed($('#am-request-feed'));
 if(page==='region')mountLocationPage();
 if(['settings','mechanic-join','create-known','create-question','create-service'].includes(page))attachLocationToForm();
 if(['create-known','create-question','create-service'].includes(page))mountPhotoUpload();
-if(['discussion','services'].includes(page)&&document.body.classList.contains('am-workshop-section'))mountWorkshopSection();else if(['services','mechanics'].includes(page))mountCatalog();
+if(['services','mechanics','prices'].includes(page)&&document.body.classList.contains('am-catalog-workshop'))mountWorkshopCatalog();else if(['discussion','services'].includes(page)&&document.body.classList.contains('am-workshop-section'))mountWorkshopSection();else if(['services','mechanics'].includes(page))mountCatalog();
 if(page==='orders')buildOrders();
 if(page==='saved'){
  const main=$('main'),footer=$('.foot',main),title=$('.page-title',main);
