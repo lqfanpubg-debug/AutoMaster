@@ -78,3 +78,43 @@
 }
 @media(max-width:650px){.am-catalog-workshop .am-catalog-workshop-grid{grid-template-columns:minmax(0,1fr)}.am-price-filters{grid-template-columns:1fr 1fr}.am-price-filters label:last-child{grid-column:1/-1}}
 @media(max-width:390px){.am-catalog-workshop-tabs a{flex-direction:column;gap:4px;font-size:12px;padding:10px 3px}.am-catalog-workshop-filters input,.am-catalog-workshop-filters select,.am-price-filters select{padding:8px;font-size:12px}.am-catalog-filter-head h2{font-size:15px}.am-catalog-action{font-size:11px;padding:7px 8px}}
+
+/* V4.30 — the approved workshop illustration is shared across the catalogue tabs.
+   Text and the location control have their own grid column, never covering the tools. */
+.am-catalog-workshop .am-catalog-workshop-heading{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,40%) minmax(0,60%);
+ grid-template-areas:"copy art" "location art";align-items:center;column-gap:0;row-gap:12px;
+ min-height:clamp(170px,14vw,220px);padding:12px 0 12px 2px;overflow:hidden;
+ background:linear-gradient(100deg,#151313,#121111 70%);
+}
+.am-catalog-workshop-heading .am-catalog-banner-copy{grid-area:copy;position:relative;z-index:1;align-self:end;padding-right:15px;min-width:0}
+.am-catalog-workshop .am-catalog-workshop-heading .am-catalog-location{
+ grid-area:location;position:relative;z-index:1;align-self:start;justify-self:start;max-width:100%;
+ width:max-content;flex:none;background:rgba(30,26,24,.76);border:1px solid rgba(151,123,98,.24);
+ border-radius:6px;backdrop-filter:blur(7px);
+}
+.am-catalog-banner-art{grid-area:art;position:relative;align-self:center;justify-self:stretch;min-width:0;overflow:hidden;pointer-events:none;
+ mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 96%,transparent 100%);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 96%,transparent 100%);
+}
+.am-catalog-banner-art img{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;object-position:right center}
+.am-catalog-banner-art::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#121111 0%,transparent 12%,transparent 94%,#12111177 100%);pointer-events:none}
+@media(min-width:901px){
+ .am-catalog-workshop .am-catalog-main{padding-top:8px}
+}
+@media(min-width:521px) and (max-width:900px){
+ .am-catalog-workshop .am-catalog-workshop-heading{min-height:145px;grid-template-columns:minmax(0,46%) minmax(0,54%);row-gap:9px;padding:8px 0}
+ .am-catalog-banner-art img{max-height:156px}
+}
+@media(max-width:520px){
+ .am-catalog-workshop .am-catalog-workshop-heading{
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "art" "location";gap:7px;min-height:0;
+  padding:10px 12px 9px;border:1px solid #493a31;border-radius:10px;
+  background:linear-gradient(120deg,#1b1715,#141212);
+ }
+ .am-catalog-workshop-heading .am-catalog-banner-copy{padding:0}
+ .am-catalog-banner-art{margin:0 -12px;mask-image:none;-webkit-mask-image:none}
+ .am-catalog-banner-art img{max-height:124px;object-fit:cover;object-position:center}
+ .am-catalog-banner-art::after{background:linear-gradient(0deg,#161312 0%,transparent 16%,transparent 92%,#16131255 100%)}
+ .am-catalog-workshop .am-catalog-workshop-heading .am-catalog-location{min-height:31px}
+}
