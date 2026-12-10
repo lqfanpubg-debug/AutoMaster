@@ -1,0 +1,128 @@
+/* AutoMaster V4.46 — compact, approved owner profile. */
+.am-account-page{background:#19191a!important;color:#eee3d7}
+.am-account-page .am-profile-main{width:100%;max-width:none;min-height:calc(100dvh - 60px);padding:29px 0 18px;display:flex;flex-direction:column;gap:16px}
+.am-account-page .am-profile-title{margin:0 0 0;font-size:clamp(30px,3vw,40px);font-weight:750;line-height:1.13;color:#eee3d7;letter-spacing:-.4px}
+.am-account-page .am-profile-main svg{width:22px;height:22px;flex-shrink:0}
+.am-account-card,.am-account-shortcuts,.am-car-row{background:#28231f;border:1px solid #594737;border-radius:5px}
+.am-account-card{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) auto;align-items:center;gap:16px;padding:16px 15px 16px 12px;border-left:3px solid #e8b477;min-width:0}
+.am-account-identity{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.am-account-avatar{width:72px;height:72px;flex:0 0 72px;border:1px solid #b68b56;border-radius:50%;object-fit:cover}
+.am-account-copy{min-width:0;display:grid;align-content:start;gap:4px}
+.am-account-copy h2{font-size:clamp(23px,2.1vw,28px);line-height:1.1;margin:0;color:#eee3d7;overflow-wrap:anywhere}
+.am-account-role-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#c0b2a6;font-size:12px;line-height:1.2}
+.am-account-switch,.am-account-text-btn{border:0!important;background:transparent!important;padding:0!important;display:inline-flex;align-items:center;gap:5px;color:#eab777!important;font-size:12px;line-height:1.3;font-weight:700;cursor:pointer;white-space:nowrap;min-height:24px}
+.am-account-switch{border-left:1px solid #78614b!important;padding-left:6px!important}
+.am-account-page .am-account-switch svg,.am-account-page .am-account-text-btn svg{width:14px;height:14px}
+.am-account-place,.am-account-rating{display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.35;color:#e3d7cc;margin:0}
+.am-account-page .am-account-place svg,.am-account-page .am-account-rating svg{width:13px;height:13px;color:#e9b579}
+.am-account-rating{color:#eab777}
+.am-account-rating svg{fill:#e9b579;stroke:none}
+.am-account-invite{display:grid;grid-template-columns:108px minmax(0,1fr) 34px;align-items:center;gap:13px;min-width:0;padding-left:16px;border-left:1px solid #594737}
+.am-qr{background:#fffdf6;border:1px solid #c7bca9;border-radius:5px;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;padding:0;color:#211d19;font-size:12px}
+.am-account-page .am-qr svg,.am-qr svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.am-qr-copy{min-width:0}
+.am-qr-copy h2{font-size:16px;margin:0 0 3px;color:#eee3d7;line-height:1.2}
+.am-qr-copy small{color:#bbada0;font-size:11px;line-height:1.3}
+.am-qr-time{display:flex;align-items:baseline;gap:5px;margin:4px 0;white-space:nowrap}
+.am-qr-time strong,.am-qr-big-time{font-size:20px;line-height:1;color:#eab777;font-weight:700;font-variant-numeric:tabular-nums}
+.am-qr-progress{height:3px;border-radius:3px;background:#584938;overflow:hidden;width:100%;max-width:126px}
+.am-qr-progress>span{display:block;background:#eab777;height:100%;width:100%;border-radius:3px}
+.am-account-icon-btn,.am-account-edit{border:1px solid #755638!important;border-radius:5px;background:#302820!important;color:#eab777!important;display:inline-grid;place-items:center;cursor:pointer;min-width:32px;min-height:32px;padding:6px!important;box-shadow:none!important}
+.am-account-page .am-account-icon-btn svg,.am-account-dialog .am-account-icon-btn svg,.am-account-page .am-edit-icon svg{width:18px;height:18px}
+.am-account-edit{font-size:12px;font-weight:700;min-height:36px;padding:9px 18px!important;white-space:nowrap}
+.am-edit-icon,.am-add-small{display:none}
+.am-account-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 0;min-width:0}
+.am-account-shortcut{display:grid;grid-template-columns:23px minmax(0,1fr) 18px;align-items:center;gap:13px;min-width:0;padding:4px 16px;min-height:55px;color:#eee3d7;text-decoration:none}
+.am-account-shortcut:nth-child(even){border-left:1px solid #594737}
+.am-account-shortcut>svg:first-child,.am-account-shortcut>svg:last-child{color:#eab777}
+.am-account-shortcut>svg:last-child,.am-car-row>svg{width:15px!important;height:15px!important}
+.am-account-shortcut>span,.am-car-copy{display:grid;gap:5px;min-width:0}
+.am-account-shortcut b,.am-car-copy b{font-size:16px;line-height:1.2;color:#eee3d7;font-weight:700}
+.am-account-shortcut small,.am-car-copy small{font-size:12px;line-height:1.3;color:#b8aa9d}
+.am-account-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
+.am-account-section-heading h2{font-size:20px;line-height:1.2;color:#eee3d7;margin:0;font-weight:700}
+.am-account-garage,.am-account-work{min-width:0}
+.am-account-cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.am-car-row{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) 16px;align-items:center;text-align:left;gap:12px;padding:13px;color:#eee3d7;min-width:0;cursor:pointer;min-height:84px}
+.am-car-glyph{display:grid;place-items:center;min-height:54px;border:1px solid #654e37;border-radius:5px;background:#332a23;color:#eab777}
+.am-car-row>svg{color:#c3b4a7}
+.am-car-row:hover,.am-account-shortcut:hover{background:#352d26}
+.am-account-help{display:flex;align-items:center;justify-content:space-between;color:#a89b90;font-size:12px;padding:7px 0}
+.am-account-help>svg{display:none}
+.am-profile-footer{margin-top:auto!important;border-top:1px solid #594737;padding:12px 0 0;color:#9e9083;font-size:11px}
+.am-account-work[hidden]{display:none}
+.am-account-work .am-account-shortcuts{row-gap:8px}
+.am-account-empty{color:#b8aa9d;font-size:13px}
+.am-account-page button:focus-visible,.am-account-page a:focus-visible,.am-account-dialog button:focus-visible,.am-account-dialog input:focus-visible{outline:2px solid #eab777;outline-offset:3px}
+.am-account-dialog{box-sizing:border-box;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 36px);margin:auto;padding:17px;border:1px solid #71563e;border-radius:8px;background:#28231f;color:#eee3d7;box-shadow:0 18px 80px #000b;overflow:auto}
+.am-account-dialog::backdrop{background:#0009;backdrop-filter:blur(2px)}
+.am-account-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.am-account-dialog-head h2{font-size:21px;color:#eee3d7;margin:0;line-height:1.2}
+.am-account-dialog-note{font-size:13px;color:#bdafa3;line-height:1.45;margin:10px 0}
+.am-role-options{display:grid;gap:8px}
+.am-role-option{display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;border:1px solid #594737;background:#211e1b;color:#eee3d7;border-radius:5px;padding:13px 10px}
+.am-role-option.is-current{border-color:#eab777;background:#382e24}
+.am-role-dot{width:16px;height:16px;border-radius:50%;border:1px solid #8e765d;flex:0 0 16px}
+.am-role-option.is-current .am-role-dot{border:5px solid #eab777}
+.am-role-option-copy{display:grid;gap:4px}
+.am-role-option-copy small{color:#b8aa9d;font-size:12px}
+.am-account-form{display:grid;gap:12px}
+.am-account-field{display:grid;gap:5px;font-size:13px;color:#c7b9ac}
+.am-account-field input,.am-account-field select{box-sizing:border-box;min-width:0;width:100%;padding:10px;border:1px solid #654e37;background:#1b1918;color:#eee3d7;border-radius:5px}
+.am-account-form-message{margin:0;color:#edb777;font-size:13px}
+.am-account-form-message:empty{display:none}
+.am-account-primary{padding:10px 15px;border:1px solid #eab777;border-radius:5px;color:#211a12;background:#eab777;font-weight:700;cursor:pointer}
+.am-account-primary:disabled{opacity:.55}
+.am-qr-big{width:min(300px,100%);margin:10px auto}
+.am-qr-big-time{display:block;text-align:center;margin:10px 0}
+@media(min-width:901px){
+  .am-account-page .am-desktop-shell{grid-template-columns:222px minmax(0,1fr);gap:0;max-width:none;padding:0;margin:0}
+  .am-account-page .am-desktop-workspace{padding:0 36px;min-width:0}
+  .am-account-page .am-desktop-rail{min-height:calc(100dvh - 60px);max-height:calc(100dvh - 60px);top:60px;padding:20px 13px 22px;background:#1d1917;border-right:1px solid #514438;gap:12px}
+  .am-account-page .am-desktop-nav .am-tab{min-height:43px;border-radius:4px;padding:10px 12px;font-size:14px;font-weight:500}
+  .am-account-page .am-desktop-nav .am-tab[aria-current]{background:#352b25;box-shadow:inset 3px 0 #eab777}
+  .am-account-page .am-desktop-nav .am-create{background:#e8b477;color:#211a12;font-weight:700}
+  .am-account-page .am-desktop-nav .am-create svg{color:#211a12}
+  .am-account-page .head-inner{max-width:none!important;height:60px!important;padding:0 23px!important}
+  .am-account-page .head-actions .am-header-region{display:none}
+  .am-account-page .am-profile-main{max-width:1200px;margin:0 auto}
+  .am-account-page .am-account-card{min-height:144px}
+}
+@media(min-width:901px) and (max-width:1120px){
+  .am-account-page .am-desktop-shell{grid-template-columns:190px minmax(0,1fr)}
+  .am-account-page .am-desktop-workspace{padding:0 22px}
+  .am-account-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-right:44px}
+  .am-account-edit{position:absolute;top:10px;right:10px;min-height:29px;padding:5px!important}.am-edit-icon{display:grid}.am-edit-text{display:none}
+  .am-account-invite{grid-template-columns:84px minmax(0,1fr) 32px;gap:8px;padding-left:10px}
+  .am-account-avatar{width:58px;height:58px;flex-basis:58px}
+}
+@media(max-width:900px){
+  .am-account-page .am-profile-main{min-height:auto;max-width:680px;margin:0 auto;padding:7px 0 12px;gap:16px}
+  .am-account-page .layout{padding:12px 17px 24px!important}
+  .am-account-page .am-profile-title{font-size:30px}
+  .am-account-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px 12px;border-left-width:3px}
+  .am-account-identity{padding-right:23px;gap:12px}
+  .am-account-avatar{width:58px;height:58px;flex-basis:58px}
+  .am-account-copy h2{font-size:23px}
+  .am-account-role-line{gap:4px;font-size:11px}
+  .am-account-switch{font-size:11px;min-height:18px}
+  .am-account-edit{position:absolute;top:10px;right:10px;min-width:27px;min-height:27px;padding:4px!important}
+  .am-edit-text{display:none}.am-edit-icon{display:grid;place-items:center}
+  .am-account-invite{border-left:0;border-top:1px solid #594737;padding:12px 0 0;grid-template-columns:96px minmax(0,1fr) 34px;gap:14px;justify-content:start}
+  .am-qr-copy h2{font-size:15px}.am-qr-copy small{font-size:11px}
+  .am-qr-expand{justify-self:start;margin-right:0}
+  .am-account-shortcuts{display:grid;grid-template-columns:1fr;padding:0 11px}
+  .am-account-shortcut{padding:9px 3px;min-height:56px;gap:12px;grid-template-columns:22px minmax(0,1fr) 15px}
+  .am-account-shortcut+.am-account-shortcut{border-top:1px solid #594737;border-left:0}
+  .am-account-shortcut b,.am-car-copy b{font-size:14px}.am-account-shortcut small,.am-car-copy small{font-size:11px}
+  .am-account-section-heading h2{font-size:18px}
+  .am-add-wide{display:none}.am-add-small{display:inline}
+  .am-account-cars{display:grid;grid-template-columns:1fr;gap:0;border:1px solid #594737;background:#28231f;border-radius:5px;padding:0 11px}
+  .am-car-row{border:0;background:transparent;min-height:60px;border-radius:0;padding:8px 0;grid-template-columns:64px minmax(0,1fr) 15px;gap:11px}
+  .am-car-row+.am-car-row{border-top:1px solid #594737}
+  .am-car-glyph{min-height:42px}
+  .am-account-help{padding:0 5px;font-size:11px}.am-account-help>svg{display:block;width:14px!important;height:14px!important}
+  .am-profile-footer{display:none}
+}
+@media(max-width:355px){.am-account-page .layout{padding-inline:10px!important}.am-account-invite{grid-template-columns:82px minmax(0,1fr) 32px;gap:8px}.am-account-identity{gap:8px}.am-account-copy h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.am-account-page *, .am-account-dialog *{scroll-behavior:auto}}

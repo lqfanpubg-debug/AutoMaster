@@ -124,3 +124,9 @@
     .am-desktop-ready .hero-inner{padding:23px 24px 33px}
   }
 }
+
+/* V4.46 — a direct profile destination, avatar available at every breakpoint. */
+.am-mobile-admin-links{display:none}
+.am-rail-footer{margin-top:auto;padding-top:12px;border-top:1px solid #554438}
+@media(min-width:901px){.am-desktop-ready header .head-actions a[aria-label="Профиль"]{display:grid!important;place-items:center}.am-exit-admin{padding:9px;color:#e9b579;text-align:left;background:transparent;border:1px solid #71563e;border-radius:4px;cursor:pointer}}
+@media(max-width:900px){.am-mobile-head .am-mobile-profile img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #b68b56}.am-mobile-admin-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.am-mobile-admin-links a{padding:8px;color:#e9b579;font-size:12px;border:1px solid #71563e;border-radius:4px}.am-bottom .am-tab{min-height:48px;gap:3px;font-size:10px;border-radius:4px}.am-bottom .am-tab svg{width:20px;height:20px}.am-bottom .am-tab[aria-current]{background:transparent}.am-bottom .am-tab[aria-current]:before{display:none}.am-bottom .am-create svg{width:32px;height:32px;border-radius:5px}.am-bottom{padding:5px max(3px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(3px,env(safe-area-inset-left,0px))}.am-mobile-ready body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}}

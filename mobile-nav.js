@@ -1,4 +1,4 @@
-/* AutoMaster V4.3 — shared navigation, role context is demo-only. */
+/* AutoMaster V4.46 — unified profile navigation; all roles remain demo-only. */
 (() => {
   const home = location.pathname.endsWith('/preview-v3/') || location.pathname.endsWith('/preview-v3/index.html') || location.pathname.endsWith('/preview-v3');
   const page = home ? 'home' : location.pathname.split('/').pop().replace(/\.html$/,'') || 'home';
@@ -11,17 +11,40 @@
     admin: {name:'Администратор',dashboard:'admin',links:[['admin','Обзор площадки'],['admin-users','Пользователи'],['admin-publications','Публикации'],['admin-report','Жалобы'],['admin-profile','Профиль администратора']]}
   };
   let role='client';
-  try {const saved=sessionStorage.getItem('am-demo-role');if(Object.hasOwn(roles,saved))role=saved;}catch{}
-  const explicit=Object.keys(roles).find(k=>roles[k].dashboard===page);
-  if(explicit)role=explicit;
-  if(page.startsWith('admin-'))role='admin';
+  try {
+    const session=sessionStorage.getItem('am-demo-role');
+    const saved=session==='admin'?session:(localStorage.getItem('am-account-role-v446')||session);
+    if(Object.hasOwn(roles,saved))role=saved;
+  }catch{}
+  const query=new URLSearchParams(location.search);
+  const adminPage=page==='admin'||page.startsWith('admin-');
+  if(adminPage)role='admin';
+  if(query.get('account')==='1'&&page==='profile'){try{role=localStorage.getItem('am-account-role-v446')||'client'}catch{role='client'}}
+  if(page==='profile'&&role==='admin')role='client';
+  if(['client-dashboard','settings','garage','add-car','invite-expired'].includes(page)||(page==='invite'&&role==='client')){
+    location.replace(url('profile')+(page==='settings'?'?edit=1':page==='add-car'?'?car=add':'')+(page==='invite'||page==='invite-expired'?'#invite':page==='garage'||page==='add-car'?'#garage':''));
+    return;
+  }
+  if(['mechanic-dashboard','sto-dashboard'].includes(page)&&roles[role].dashboard!==page){
+    // Only the explicit test directory can open a different demo role directly.
+    if(query.get('demo')==='1'){
+      role=page==='sto-dashboard'?'sto':'mechanic';
+      try{localStorage.setItem('am-account-role-v446',role)}catch{}
+    }else{location.replace(url('profile'));return;}
+  }
   try{sessionStorage.setItem('am-demo-role',role)}catch{}
   const current=roles[role];
   const isProvider=['mechanic','sto'].includes(role);
-  const ownProfile={client:'profile',mechanic:'mechanic',sto:'sto',admin:'admin-profile'}[role];
-  for(const entry of document.querySelectorAll('header a[aria-label="Профиль"]')){entry.href=url(ownProfile);const image=entry.querySelector('img');if(image&&isProvider)image.src=base+'assets/master.webp';}
+  const ownProfile=role==='admin'?'admin-profile':'profile';
+  let account={};
+  try{account=JSON.parse(localStorage.getItem('am-account-profile-v446')||'{}')}catch{}
+  if(!account||typeof account!=='object')account={};
+  const avatarSrc=typeof account.avatar==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(account.avatar)?account.avatar:base+'assets/alex.webp';
+  for(const entry of document.querySelectorAll('header a[aria-label="Профиль"]')){
+    entry.href=url(ownProfile);const image=entry.querySelector('img');if(image&&role!=='admin')image.src=avatarSrc;
+  }
   const groups={
-    home:['home','post','request','diagnostic'],
+    home:['home','post','request','diagnostic','public-profile'],
     catalog:['services','service','mechanics','mechanic','sto','prices','empty'],
     create:['create','create-question','create-known','create-service','published'],
     orders:['orders','my-orders','my-offers','estimate','compare','offer','contacts']
@@ -45,27 +68,17 @@
   const cur=(key)=>key===active?' aria-current="location"':'';
   const link=(key,label,target)=>'<a class="am-tab'+(key==='create'?' am-create':'')+'"'+cur(key)+' href="'+url(target)+'">'+icon(key)+'<span>'+label+'</span></a>';
   const nav=document.createElement('nav');nav.className='am-bottom';nav.setAttribute('aria-label','Основная мобильная навигация');
-  nav.innerHTML=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы','my-orders')+'<button type="button" class="am-tab" aria-haspopup="dialog" aria-controls="am-cabinet"'+cur('cabinet')+'>'+icon('cabinet')+'<span>Кабинет</span></button>';
+  nav.innerHTML=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Мои заказы','my-orders')+link('cabinet','Профиль',ownProfile);
   const hdr=document.createElement('div');hdr.className='am-mobile-head';
-  hdr.innerHTML=(home?'<button type="button" class="am-search" aria-label="Поиск по ленте">'+icon('search')+'</button>':'')+'<a href="'+url('region')+'" aria-label="Выбрать регион">'+icon('region')+'</a><a href="'+url('notifications')+'" class="am-alert" aria-label="Уведомления">'+icon('bell')+'</a>';
+  hdr.innerHTML=(home?'<button type="button" class="am-search" aria-label="Поиск по ленте">'+icon('search')+'</button>':'')+(!home&&page!=='profile'?'<a href="'+url('region')+'" aria-label="Выбрать регион">'+icon('region')+'</a>':'')+'<a href="'+url('notifications')+'" class="am-alert" aria-label="Уведомления">'+icon('bell')+'</a><a href="'+url(ownProfile)+'" class="am-mobile-profile" aria-label="Профиль"><img class="head-avatar" alt=""></a>';
+  hdr.querySelector('img').src=avatarSrc;
   document.querySelector('.head-inner')?.append(hdr);
   hdr.querySelector('.am-search')?.addEventListener('click',()=>document.getElementById('search-dialog')?.showModal());
-  const sheet=document.createElement('dialog');sheet.id='am-cabinet';sheet.className='am-cabinet';sheet.setAttribute('aria-labelledby','am-cabinet-title');
-  const section=(title,links)=>'<h3>'+title+'</h3><div class="am-sheet-links">'+links.map(([target,label,tail])=>'<a class="am-sheet-link" href="'+url(target)+'"'+(page===target?' aria-current="page"':'')+'><span>'+label+'</span><small>'+(tail||'›')+'</small></a>').join('')+'</div>';
-  sheet.innerHTML='<div class="am-sheet-head"><div><h2 id="am-cabinet-title">Мой кабинет</h2><p class="am-role-label">'+current.name+'</p></div><button class="am-dismiss" type="button" aria-label="Закрыть" autofocus>×</button></div>'+
-    '<div class="am-role-picker"><label for="am-role-select">Демо-роль</label><select id="am-role-select">'+Object.entries(roles).map(([k,r])=>'<option value="'+k+'"'+(k===role?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>'+section('Личные разделы',current.links)+
-    section('Площадка',[...(isProvider?[['orders','Доступные заявки']]:[]),['mechanics','Найти мастера'],['services','Услуги и цены'],['prices','Статистика цен'],['region','Регион'],['notifications','Уведомления']].filter(([p])=>!current.links.some(([q])=>p===q)))+
-    section('Помощь',[['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация']])+
-    '<p class="am-role-note">Демонстрационные кабинеты. Роли не являются реальной авторизацией.</p>'+section('Для проверки шаблона',[['directory','Все страницы проекта']]);
-  document.body.append(nav,sheet);
-  sheet.querySelector('#am-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer','estimate','create','create-service','my-offers','compare'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
-  const trigger=nav.querySelector('button');
-  trigger.setAttribute('aria-expanded','false');
-  trigger.addEventListener('click',()=>{sheet.showModal();trigger.setAttribute('aria-expanded','true')});
-  sheet.querySelector('.am-dismiss').addEventListener('click',()=>sheet.close());
-  sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)sheet.close()}});
-  sheet.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(matchMedia('(max-width:900px)').matches)trigger.focus()});
-  matchMedia('(max-width:900px)').addEventListener('change',e=>{if(!e.matches&&sheet.open)sheet.close()});
+  document.body.append(nav);
+  // Remove obsolete navigational copies from the rendered application.
+  document.querySelectorAll('header .nav,header .mobile-menu,nav.mobile-nav,#menu-dialog,.layout>.left').forEach(node=>{if(node.matches('.layout>.left')&&home)return;node.remove()});
+  if(!home)document.querySelector('.layout>.right')?.remove();
+  if(page!=='directory'&&!adminPage)document.querySelectorAll('.foot a[href$="directory.html"]').forEach(node=>node.remove());
   if(active==='orders'&&!detail){
     const sub=document.createElement('nav');sub.className='am-catalog-tabs am-orders-tabs';sub.setAttribute('aria-label','Разделы заказов');
     const selected=isProvider&&['my-offers','offer','estimate'].includes(page)?'my-offers':!isProvider||['my-orders','compare','contacts','estimate'].includes(page)?'my-orders':'orders';
@@ -85,14 +98,15 @@
     const shell=document.createElement('div');shell.className='am-desktop-shell'+(home?' am-desktop-home':'');
     const rail=document.createElement('aside');rail.className='am-desktop-rail';
     const workspace=document.createElement('div');workspace.className='am-desktop-workspace';
-    const desktopLinks=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Заказы','my-orders')+link('cabinet','Кабинет',current.dashboard);
+    const desktopLinks=link('home','Лента','home')+link('catalog','Каталог','services')+link('create','Создать','create')+link('orders','Мои заказы','my-orders')+link('cabinet','Профиль',ownProfile);
     const deskSub=(links)=>links.map(([p,l])=>'<a href="'+url(p)+'"'+(page===p?' aria-current="page"':'')+'><span>'+l+'</span><span aria-hidden="true">›</span></a>').join('');
-    rail.innerHTML='<div class="am-rail-caption">Основное меню</div><nav class="am-desktop-nav" aria-label="Основная навигация">'+desktopLinks+'</nav>'+
-      '<div class="am-desktop-role"><label for="am-desktop-role-select">Демо-режим</label><select id="am-desktop-role-select" aria-label="Выбрать демо-роль">'+Object.entries(roles).map(([k,r])=>'<option value="'+k+'"'+(k===role?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div>'+
-      (active==='cabinet'?'<nav class="am-rail-sub" aria-label="Разделы кабинета"><div class="am-rail-caption">Личный кабинет</div>'+deskSub(current.links.filter(([p])=>p!==current.dashboard))+'</nav>':'')+
-      '<details class="am-rail-more"'+(['help','about','directory','login','mechanic-join'].includes(page)?' open':'')+'><summary>Дополнительно</summary><nav aria-label="Дополнительные разделы" class="am-rail-sub">'+deskSub([['help','Помощь и правила'],['about','О проекте'],['login','Вход / регистрация'],['mechanic-join','Стать мастером'],['directory','Все экраны проекта']])+'</nav></details>'+
-      '<p class="am-desktop-demo-note">Демо-версия · данные вымышлены</p>';
-    rail.querySelector('#am-desktop-role-select').addEventListener('change',e=>{const next=roles[e.target.value];if(!next)return;if(['request','offer','estimate','create','create-service','my-offers','compare'].includes(page)){try{sessionStorage.setItem('am-demo-role',e.target.value)}catch{}location.reload()}else location.href=url(next.dashboard)});
+    rail.innerHTML='<nav class="am-desktop-nav" aria-label="Основная навигация">'+desktopLinks+'</nav>'+
+      (role==='admin'?'<nav class="am-rail-sub" aria-label="Администрирование">'+deskSub(current.links)+'</nav><button type="button" class="am-exit-admin">Выйти из демо-администрирования</button>':'')+
+      '<div class="am-rail-footer"><p class="am-desktop-demo-note">Демо · '+({client:'автовладелец',mechanic:'автомеханик',sto:'СТО',admin:'администратор'}[role])+'</p></div>';
+    rail.querySelector('.am-exit-admin')?.addEventListener('click',()=>{
+      try{sessionStorage.setItem('am-demo-role',localStorage.getItem('am-account-role-v446')||'client')}catch{}
+      location.href=url('profile');
+    });
     layout.before(shell);shell.append(rail,workspace);
     if(home){
       const hero=document.querySelector('.hero');if(hero)workspace.append(hero);
@@ -105,5 +119,7 @@
     workspace.append(layout);
     document.documentElement.classList.add('am-desktop-ready');
   }
+  if(adminPage){const section=document.createElement('nav');section.className='am-mobile-admin-links';section.setAttribute('aria-label','Администрирование');section.innerHTML=current.links.map(([p,l])=>'<a href="'+url(p)+'">'+l+'</a>').join('')+'<a href="'+url('profile')+'?account=1">Выйти из демо-администрирования</a>';document.querySelector('main')?.prepend(section);}
+  if(page==='directory')document.querySelectorAll('main a[href="mechanic-dashboard.html"],main a[href="sto-dashboard.html"]').forEach(a=>a.href+='?demo=1');
   document.documentElement.classList.add('am-mobile-ready');
 })();

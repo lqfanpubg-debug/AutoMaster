@@ -55,7 +55,7 @@ const rows=Object.entries(cities).flatMap(([city,{districts}],ci)=>{
  return {id:'r'+ci+'-'+i,city,district:d[0],lat:d[1][0]+((i%5)-2)*.0015,lon:d[1][1]+((i%7)-3)*.0014,category:t[0],title:t[1],description:t[2],car,photos:demoAttachments(t,i),author:names[(i+ci*3)%names.length],minutes:12+i*29+(ci*3),comments:(i*7+3)%19,offers:(i*3)%7};
  });
 });
-const standaloneQuestion={id:'standalone-largus',title:'Стук на мелких неровностях',description:'Появился стук спереди на мелких неровностях. На ямах сильнее не становится. Кто сталкивался, куда смотреть в первую очередь?',category:'Подвеска',car:'LADA Largus · 2019 · 1.6 (8V)',author:'Алексей П.',minutes:15,comments:12,views:248,city:'Москва',district:'',lat:55.7558,lon:37.6176,photos:[{file:'largus.webp',caption:'Демо-вложение',source:'demo'}],standalone:true};
+const standaloneQuestion={id:'standalone-largus',title:'Стук на мелких неровностях',description:'Появился стук спереди на мелких неровностях. На ямах сильнее не становится. Кто сталкивался, куда смотреть в первую очередь?',category:'Подвеска',car:'LADA Largus · 2019 · 1.6 (8V)',author:'Алексей П.',authorHref:'public-profile.html',minutes:15,comments:12,views:248,city:'Москва',district:'',lat:55.7558,lon:37.6176,photos:[{file:'largus.webp',caption:'Демо-вложение',source:'demo'}],standalone:true};
 const defaultLocation={city:'Москва',district:'',street:'',lat:null,lon:null,radius:0,precision:'city'};
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
@@ -216,7 +216,7 @@ function saveHint(hint,message,kind='success'){
 function publicationCard(r,{mode='all',saved=new Set(read('am-saved-requests-v44',[])),onSaveChange,detail=false,readOnly=false,preview=false}={}){
    const card=el('article','am-request-card am-publication-card');card.dataset.id=r.id;card.dataset.kind=r.service?'service':r.standalone?'question':'request';
    const top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author));av.setAttribute('aria-hidden','true');
-   const author=el('div','am-author'),nm=r.authorHref?a(r.authorHref,'am-person-link',r.author):el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+(mode!=='requests'||!r.district?r.city+(r.district?' · '+r.district:''):r.district)+(r.km==null?'':' · ≈ '+distText(r.km))));
+   const author=el('div','am-author'),nm=r.authorHref?a(r.authorHref==='public-profile.html'?base+r.authorHref:r.authorHref,'am-person-link',r.author):el('b','',r.author);author.append(nm,el('small','',formatTime(r.minutes)+' · '+(mode!=='requests'||!r.district?r.city+(r.district?' · '+r.district:''):r.district)+(r.km==null?'':' · ≈ '+distText(r.km))));
    const status=el('span','am-request-state');const lamp=el('span','am-status-lamp');lamp.append(iconGraphic(r.standalone?'chat':'service'),el('span','',r.service?'Услуга':r.standalone?'Вопрос':'Ищет мастера'));status.append(lamp);top.append(av,author,status);
    const main=el('div','am-request-content'),title=el('h2',''),href=r.service?(r.href||base+'service.html'):r.standalone?base+'post.html':base+'request.html?id='+encodeURIComponent(r.id)+(mode==='requests'?'&from=requests':'');
    title.append(preview?el('span','',r.title):a(href,'',r.title));const body=el('div','am-request-body'),copy=el('div','am-request-copy');
@@ -290,7 +290,7 @@ function mountFeed(container,{heading=false}={}){
  const pick=t=>{category.value=t;render();$('#am-feed-count')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
  if(home){
   const layout=$('.am-desktop-home .layout')||$('.layout');if(layout){const heading=$('.am-feed-heading',layout),main=$('.am-local-main',layout);if(heading&&main)layout.insertBefore(heading,main);layout.append(nearbyMasters(l))}
-  const rail=$('.am-desktop-rail');if(rail){const section=el('section','am-rail-topics'),h=el('h2','','Популярные темы'),items=el('div','am-topic-list');section.append(h,items);topicButtons(items,pick);const moreRail=$('.am-rail-more',rail);rail.insertBefore(section,$('.am-desktop-role',rail)||moreRail||null)}
+  const rail=$('.am-desktop-rail');if(rail){const section=el('section','am-rail-topics'),h=el('h2','','Популярные темы'),items=el('div','am-topic-list');section.append(h,items);topicButtons(items,pick);const moreRail=$('.am-rail-more',rail);rail.insertBefore(section,$('.am-rail-footer',rail)||moreRail||null)}
   $$('[data-am-topics]').forEach(x=>topicButtons(x,pick));
   const sf=$('#search-form'),sd=$('#search-dialog'),sq=$('#search');
   if(sf&&sq){sf.addEventListener('submit',e=>{e.preventDefault();search.value=sq.value;render();sd.close();search.focus()});$('.close',sd)?.addEventListener('click',()=>sd.close())}
@@ -629,7 +629,7 @@ function mountProviderDetail(id){
 /* V4.34 — personal order management and a provider-only job board. */
 
 /* One data model for order lists, sent offers and dashboard counters. Demo only. */
-const demoGarage=[{title:'LADA Largus',detail:'2019 · 1.6 (8V)'},{title:'Ford Focus III',detail:'2013 · 1.6 МКПП'}];
+const demoGarage=read('am-account-garage-v446',[{title:'LADA Largus',detail:'2019 · 1.6 (8V)'},{title:'Ford Focus III',detail:'2013 · 1.6 МКПП'}]);
 const demoOfferSeeds={mechanic:[{id:'1042',requestId:'legacy',price:6500,extra:0,terms:'Замена комплекта, 4–6 часов. Дополнительные работы только по согласованию.',parts:'Запчасти клиента',provider:'Гараж Александра'}],sto:[{id:'1043',requestId:'legacy',price:8000,extra:0,terms:'Работа по записи, до одного дня. Дополнительные работы по согласованию.',parts:'Запчасти клиента',provider:'Автосервис Мотор'}]};
 const demoOffersKey='am-demo-sent-offers-v439';
 function localOffersFor(requestId){const stored=read(demoOffersKey,{});return ['mechanic','sto'].flatMap(rr=>(Array.isArray(stored[rr])?stored[rr]:[]).filter(o=>o.requestId===requestId).map(o=>({...o,rr})))}
@@ -661,13 +661,17 @@ function mountDashboardData(){
  const panelFor=label=>panels.find(x=>$('h2',x)?.textContent===label);
  function line(title,detail,href,label){const row=el('div','line'),copy=el('div');copy.append(el('b','',title),el('small','',detail));row.append(copy,a(href,'btn secondary',label));return row}
  function resetPanel(panel,title){if(!panel)return;panel.replaceChildren(el('h2','',title))}
+ if(page==='profile'){
+  const target=$('#am-account-orders'),active=own.filter(x=>x.state!=='done').length,done=own.filter(x=>x.state==='done').length;if(target)target.textContent=active+' '+ruWord(active,'активный','активных','активных')+' · '+done+' '+ruWord(done,'завершён','завершено','завершено');return;
+ }
  if(page==='client-dashboard'){
   fill([demoGarage.length,own.filter(x=>x.state==='waiting').length,own.filter(x=>x.requestId).reduce((n,x)=>n+totalOfferCount(findRequest(x.requestId)),0),own.filter(x=>x.state==='done').length]);
   const p=panelFor('Мои заявки');if(p){resetPanel(p,'Мои публикации');own.filter(x=>x.requestId).forEach(x=>p.append(line(x.title,x.detail+' · '+x.status,x.href,'Открыть')));p.append(line(standaloneQuestion.title,standaloneQuestion.car+' · вопрос','post.html','Подробнее'))}
   return
  }
  if(!['mechanic-dashboard','sto-dashboard'].includes(page))return;
- const leads=availableRequests(),offers=sentOffers(rr);fill([leads.length,offers.length,own.filter(x=>x.state==='work').length]);const labels=$$('.metrics>div small',main);if(labels[0])labels[0].textContent='Доступных заявок';
+ const professional=read('am-account-profile-v446',{})?.professional?.[rr];const heading=$('.role-banner h1',main);if(heading&&professional?.name)heading.textContent=professional.name;
+  const leads=availableRequests(),offers=sentOffers(rr);fill([leads.length,offers.length,own.filter(x=>x.state==='work').length]);const labels=$$('.metrics>div small',main);if(labels[0])labels[0].textContent='Доступных заявок';
  const matching=panelFor('Подходящие заявки');if(matching){resetPanel(matching,'Подходящие заявки');leads.slice(0,2).forEach(r=>matching.append(line(r.title,r.car+' · '+r.district,'request.html?id='+encodeURIComponent(r.id)+'&from=orders','Открыть')));if(!leads.length)matching.append(el('p','','По выбранному местоположению нет заявок.'));matching.append(a('orders.html','btn secondary','Все доступные заявки'))}
  const p=panelFor('Мои предложения')||panelFor('Заказы и предложения');if(p){resetPanel(p,'Мои предложения');offers.slice(0,2).forEach(o=>{const r=findRequest(o.requestId);if(r)p.append(line(r.title,((o.price||0)+(o.extra||0)).toLocaleString('ru-RU')+' ₽ · ожидает ответа','estimate.html?offer='+encodeURIComponent(o.id),'Смета'))});p.append(a('my-offers.html','btn secondary','Все мои предложения'));if(own.length){p.append(el('h2','','Согласованные заказы'));own.forEach(o=>p.append(line(o.title,o.detail,o.href,'Открыть')))}}
 }
