@@ -64,7 +64,10 @@
 .am-design-v437 .am-catalog-workshop-filters .am-filter-trigger,.am-design-v437 .am-order-leads-controls .am-filter-trigger{min-height:41px}
 .am-design-v437 .am-workshop-inner .btn.secondary,.am-design-v437.am-workshop-inner .btn.secondary,.am-design-v437.am-workshop-inner .outline,
 .am-design-v437 .am-order-row-action,.am-design-v437 .am-catalog-action{background:#a78a6210;border-color:#88705661;color:#dac0a0;box-shadow:none}
-.am-design-v437:not(.am-feed-page) .am-desktop-nav .am-create:not([aria-current]){background:#a78a6210;border-color:#88705661;color:#e9ba7e}
+/* V4.44 — the create action keeps the feed's warm gold identity on every screen. */
+.am-design-v437 .am-desktop-nav .am-create,.am-design-v437 .am-desktop-nav .am-create[aria-current]{background:linear-gradient(120deg,#f1c07e,#d29b56);box-shadow:none;border-color:#e4b374;color:#21170f;font-weight:650}
+.am-design-v437 .am-desktop-nav .am-create[aria-current]{box-shadow:inset 3px 0 #805328}
+@media(hover:hover){.am-design-v437 .am-desktop-nav .am-create:hover{filter:brightness(1.06)}}
 .am-design-v437.am-workshop-inner .page-title h1,.am-design-v437.am-workshop-inner .role-banner h1,.am-design-v437.am-workshop-inner .profile-hero h1{font-size:clamp(25px,2.2vw,34px);line-height:1.17;letter-spacing:-.45px}
 .am-design-v437.am-workshop-inner .page-title h1::before{width:22px;height:2px;margin-bottom:8px}
 .am-design-v437.am-workshop-inner .page-title p,.am-design-v437.am-workshop-inner .role-banner p{font-size:14px;max-width:72ch}
@@ -121,7 +124,7 @@
 /* Final visual QA: keep closed filters out of the accessibility tree and align all controls. */
 .am-design-v437 .am-filter-disclosure:not([open]) .am-filter-panel{display:none}
 .am-design-v437 .am-filter-panel #am-feed-sort{width:100%;max-width:none;min-height:40px}
-.am-design-v437:not(.am-feed-page) .am-desktop-nav .am-create:not([aria-current]) svg{color:inherit}
+.am-design-v437 .am-desktop-nav .am-create svg,.am-design-v437 .am-desktop-nav .am-create[aria-current] svg{color:inherit}
 .am-design-v437.am-workshop-inner .btn:not(.secondary) svg{color:inherit}
 .am-design-v437 .am-feed-controls .am-filter-panel select{width:100%;max-width:none}
 
