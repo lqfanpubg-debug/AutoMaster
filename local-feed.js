@@ -381,6 +381,73 @@ function attachLocationToForm(){
  details.append(picker.box);const action=$('a.btn:last-child',panel);if(action){action.before(details);action.addEventListener('click',()=>{const v=picker.value();write(key,v);if(isSettings)write('am-location-v44',v)})}else panel.append(details);
 }
 const providers=Object.entries(cities).flatMap(([city,{districts}],ci)=>Object.entries(districts).map(([district,p],i)=>({id:'s'+ci+'-'+i,city,district,lat:p[0]+.003,lon:p[1]-.002,name:i%3===0?'Автосервис «Мотор '+(i+1)+'»':i%3===1?'Мастер '+['Александр','Илья','Сергей','Роман','Андрей'][i%5]:'Гараж '+['Алексея','Игоря','Дмитрия','Павла'][i%4],type:i%3===0?'СТО':'Частный мастер',category:topics[i%topics.length],rating:(4.6+(i%4)*.1).toFixed(1),count:12+i*7})));
+
+/* V4.25 — the same community shell for discussions and the service catalogue. */
+const workshopServiceSpecs={
+ 'Подвеска':['Диагностика и ремонт подвески','Проверка ходовой части, поиск стуков и люфтов, согласование необходимых работ.'],
+ 'Двигатель':['Диагностика и ремонт двигателя','Поиск причин нестабильной работы, посторонних шумов и утечек.'],
+ 'Электрика':['Диагностика и ремонт автоэлектрики','Проверка электрических цепей, датчиков, проводки и оборудования.'],
+ 'ТО':['Замена масла и фильтров','Плановое обслуживание, замена масла и согласованных расходников.'],
+ 'Трансмиссия':['Диагностика и ремонт трансмиссии','Проверка сцепления, приводов и коробки передач.'],
+ 'Тормоза':['Обслуживание тормозной системы','Проверка тормозов, замена колодок и других деталей по согласованию.'],
+ 'Кузов':['Кузовной ремонт','Осмотр повреждений, оценка и согласование способа восстановления.'],
+ 'Диагностика':['Компьютерная диагностика автомобиля','Чтение ошибок, проверка параметров и поиск причины неисправности.']
+};
+function mountWorkshopSection(){
+ const main=$('main'),layout=$('.layout'),list=$('#am-section-list'),cat=$('#am-section-category'),sort=$('#am-section-sort'),search=$('#am-section-search'),count=$('#am-section-count'),reset=$('#am-section-reset'),more=$('#am-section-more'),end=$('#am-section-end');
+ if(!main||!layout||!list||!cat||!sort||!search||!count||!more||!end)return;
+ const services=page==='services',l=loc();let limit=12;
+ $('.am-desktop-shell')?.classList.add('am-desktop-home');
+ const title=$('.am-feed-heading',main);if(title)layout.insertBefore(title,main);
+ $('.am-catalog-tabs',main)?.remove();
+ const rail=$('.am-desktop-rail');if(rail){
+  const block=el('section','am-rail-topics'),heading=el('h2','',services?'Категории услуг':'Популярные темы'),items=el('div','am-topic-list');
+  block.append(heading,items);topicButtons(items,t=>{cat.value=cat.value===t?'':t;render();count.scrollIntoView({block:'nearest',behavior:'smooth'})});rail.insertBefore(block,$('.am-desktop-role',rail)||null);
+  const extra=$('.am-rail-more',rail);if(extra)extra.open=false;
+ }
+ if(services)layout.append(nearbyMasters(l));
+ else{
+  const side=el('aside','am-nearby-masters am-discussion-aside'),box=el('section','am-masters-card');
+  box.append(el('h2','','Обсуждаем вместе'),el('p','am-masters-sub','Открытое общение автовладельцев и мастеров.'),el('p','am-section-aside-copy','Задавайте вопросы, делитесь опытом и уточняйте симптомы. Ответы видят все участники сообщества.'),a('create-question.html','am-masters-all','Задать вопрос ›'),a('index.html','am-section-aside-link','Перейти к заявкам на ремонт ›'),el('p','am-masters-demo','Демонстрационные публикации'));
+  side.append(box);layout.append(side);
+ }
+ topics.forEach(t=>cat.add(new Option(t,t)));
+ const standalone={id:'standalone-largus',title:'Стук на мелких неровностях',description:'Появился стук спереди на мелких неровностях. На ямах сильнее не становится. Кто сталкивался, куда смотреть в первую очередь?',category:'Подвеска',car:'LADA Largus · 2019 · 1.6 (8V)',author:'Алексей П.',minutes:15,comments:12,views:248,city:'Москва',district:'',photos:[{file:'largus.webp',caption:'Демо-вложение',source:'demo'}],standalone:true};
+ const saved=new Set(read('am-saved-requests-v44',[]));
+ function discussionCard(r){
+  const card=el('article','am-request-card am-discussion-card'),href=r.standalone?'post.html':'request.html?id='+encodeURIComponent(r.id)+'#comments';
+  const top=el('div','am-request-top'),av=el('span','am-initials',initials(r.author)),person=el('div','am-author'),tag=el('span','am-section-card-tag',r.standalone?'Вопрос':'Обсуждение заявки');
+  av.setAttribute('aria-hidden','true');person.append(el('b','',r.author),el('small','',formatTime(r.minutes)+' · '+r.city+(r.district?' · '+r.district:'')));top.append(av,person,tag);
+  const content=el('div','am-request-content'),body=el('div','am-request-body'),copy=el('div','am-request-copy'),h=el('h2');h.append(a(href,'',r.title));copy.append(h,requestMetadata(r),el('p','',r.description));body.append(copy);const photo=feedAttachment(r,href);if(photo){photo.setAttribute('aria-label','Открыть обсуждение с фотографиями');body.append(photo)}content.append(body);
+  const footer=el('div','am-request-footer'),comments=a(href,'am-count',r.comments+' '+ruWord(r.comments,'комментарий','комментария','комментариев'));comments.prepend(iconGraphic('chat'));footer.append(comments);
+  if(r.standalone)footer.append(el('span','am-count',r.views+' просмотров'));
+  else{
+   const wrap=el('span','am-save-wrap'),b=el('button','am-save'),hint=el('span','am-save-hint');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';hint.setAttribute('role','status');
+   function sync(){const x=saved.has(r.id);b.setAttribute('aria-pressed',String(x));b.setAttribute('aria-label',x?'Удалить из избранного':'Добавить в избранное');b.title=b.getAttribute('aria-label')}
+   sync();b.addEventListener('click',()=>{const was=saved.has(r.id);was?saved.delete(r.id):saved.add(r.id);if(!write('am-saved-requests-v44',[...saved])){was?saved.add(r.id):saved.delete(r.id);saveHint(hint,'Не удалось изменить избранное','error');return}sync();saveHint(hint,was?'Удалено из избранного':'Добавлено в избранное')});wrap.append(b,hint);footer.append(wrap)
+  }
+  footer.append(a(href,'am-open-request','Обсудить ›'));card.append(top,content,footer);return card;
+ }
+ function serviceCard(p){
+  const spec=workshopServiceSpecs[p.category],href='service.html?pid='+encodeURIComponent(p.id),card=el('article','am-request-card am-service-card'),top=el('div','am-request-top'),av=el('span','am-initials am-service-avatar',p.type==='СТО'?'СТО':initials(p.name)),person=el('div','am-author');
+  person.append(a(providerURL(p),'am-provider-name',p.name),el('small','',p.type+' · '+p.district+(p.km===null?'':' · ≈ '+distText(p.km))));top.append(av,person,starRating(p));
+  const content=el('div','am-request-content'),h=el('h2');h.append(a(href,'',spec[0]));content.append(h,el('div','am-request-metadata'));content.lastElementChild.append(categoryBadge(p.category));content.append(el('p','',spec[1]));
+  const footer=el('div','am-request-footer');footer.append(el('span','am-section-price','Цена после уточнения'),a(href,'am-open-request','Подробнее ›'));card.append(top,content,footer);return card;
+ }
+ function render(keep=false){
+  if(!keep)limit=12;
+  const q=search.value.trim().toLocaleLowerCase('ru'),match=(...values)=>!q||values.join(' ').toLocaleLowerCase('ru').includes(q);
+  const items=services?localRows(providers,l).filter(p=>(!cat.value||p.category===cat.value)&&match(p.name,p.type,p.category,p.district,...workshopServiceSpecs[p.category])).sort((a,b)=>sort.value==='rating'?Number(b.rating)-Number(a.rating)||b.count-a.count:(a.km??0)-(b.km??0)||Number(b.nearDistrict)-Number(a.nearDistrict)):
+   [standalone,...rows.filter(r=>r.comments>0)].filter(r=>(!cat.value||r.category===cat.value)&&match(r.title,r.description,r.car,r.city,r.district,r.category,r.author)).sort((a,b)=>sort.value==='active'?b.comments-a.comments||a.minutes-b.minutes:a.minutes-b.minutes);
+  list.replaceChildren();items.slice(0,limit).forEach(item=>list.append(services?serviceCard(item):discussionCard(item)));
+  count.textContent='Показано '+Math.min(items.length,limit)+' из '+items.length+(services?' · '+l.city:' · Вся Россия');
+  more.hidden=limit>=items.length;reset.hidden=!q&&!cat.value&&sort.selectedIndex===0;
+  end.textContent=items.length?'':'Ничего не найдено. Попробуйте изменить фильтры.';
+  $('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===cat.value)));
+ }
+ [cat,sort].forEach(e=>e.addEventListener('change',()=>render()));search.addEventListener('input',()=>render());more.addEventListener('click',()=>{limit+=12;render(true)});reset.addEventListener('click',()=>{cat.value='';sort.selectedIndex=0;search.value='';render()});render();
+}
+
 function mountCatalog(){
  const main=$('main');if(!main)return;const l=loc(),isServices=page==='services';
  const title=$('.page-title',main),footer=$('.foot',main);
@@ -528,7 +595,7 @@ function mountProviderDetail(id){
  const p=providers.find(x=>x.id===id);if(!p)return;
  const main=$('main'),footer=$('.foot',main);if(!main)return;const isService=page==='service';const work=tasks.find(t=>t[0]===p.category);
  for(const child of [...main.children])if(!child.matches('.am-catalog-tabs,.crumb,.foot'))child.remove();
- const name=isService?work[1]:p.name;document.title=name+' — АвтоМастер';const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=name;
+ const name=isService?(workshopServiceSpecs[p.category]?.[0]||work[1]):p.name;document.title=name+' — АвтоМастер';const crumb=$('.crumb',main);if(crumb)crumb.lastElementChild.textContent=name;
  const title=el('div','page-title');title.append(el('h1','',name),el('p','',p.city+' · '+p.district+' · '+p.type+' · демо'));
  const panel=el('section','panel am-detail');panel.append(el('h2','','Местоположение'),el('p','',p.city+' · '+p.district),a('https://yandex.ru/maps/?text='+encodeURIComponent(p.lat+','+p.lon),'am-open-request','Открыть район на Яндекс Картах ↗'),el('h2','','Специализация'),el('p','',p.category+' · ★ '+p.rating+' · '+p.count+' отзывов (демо)'),el('p','am-picker-note','Условный профиль. Точный адрес и контакты не публикуются для демонстрационных данных.'),a('create.html','am-new-request','Создать заявку'));
  main.insertBefore(title,footer||null);main.insertBefore(panel,footer||null);
@@ -599,7 +666,7 @@ if(home)mountFeed($('#am-request-feed'));
 if(page==='region')mountLocationPage();
 if(['settings','mechanic-join','create-known','create-question','create-service'].includes(page))attachLocationToForm();
 if(['create-known','create-question','create-service'].includes(page))mountPhotoUpload();
-if(['services','mechanics'].includes(page))mountCatalog();
+if(['discussion','services'].includes(page)&&document.body.classList.contains('am-workshop-section'))mountWorkshopSection();else if(['services','mechanics'].includes(page))mountCatalog();
 if(page==='orders')buildOrders();
 if(page==='saved'){
  const main=$('main'),footer=$('.foot',main),title=$('.page-title',main);

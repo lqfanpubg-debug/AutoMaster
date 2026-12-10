@@ -1,0 +1,58 @@
+/* AutoMaster V4.25 — community sections share the approved workshop-home shell. */
+.am-workshop-section .am-section-scope{position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:33px;width:max-content;max-width:100%;padding:5px 9px;border:1px solid #977b6233;border-radius:6px;color:#c7b9ac;background:#1e1a18c2;font-size:12px;line-height:1.35;backdrop-filter:blur(7px)}
+.am-scope-dot{width:7px;height:7px;flex:none;border:1px solid #c7a576;border-radius:50%;background:#c9a47733}
+.am-workshop-section .am-section-filters{display:flex;align-items:center;gap:8px;min-width:0;justify-content:flex-end}
+.am-workshop-section .am-section-filters select,.am-workshop-section .am-section-filters input{min-width:0;width:100%;background:#24201e;border:1px solid #76635575;border-radius:8px;color:#e3dad2;padding:7px 8px;min-height:34px;font-size:12px;margin:0}
+.am-workshop-section .am-section-filters select{max-width:165px;flex:1}
+.am-workshop-section .am-section-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 1px 1px}
+.am-workshop-section .am-section-description,.am-workshop-section .am-section-shortcuts{color:#bfb1a5;font-size:13px;line-height:1.4}
+.am-workshop-section .am-section-shortcuts{display:flex;flex-wrap:wrap;gap:8px}
+.am-workshop-section .am-section-shortcuts a{color:#d9b789;padding:6px 9px;border:1px solid #76635556;border-radius:6px;background:#231e1c;white-space:nowrap}
+.am-workshop-section .am-section-action{color:#e5b678;font-size:13px;font-weight:650;border:1px solid #af845b80;background:#30241a99;padding:7px 11px;border-radius:7px;line-height:1.35;white-space:nowrap}
+.am-workshop-section .am-section-action:hover,.am-workshop-section .am-section-shortcuts a:hover{background:#a67b4521;color:#ffe0b6}
+.am-workshop-section .am-feed-meta::before{display:none}
+.am-workshop-section .am-section-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.am-workshop-section .am-section-list .am-category-icon{padding:4px 8px;border:1px solid #aa876834;border-radius:6px;background:#8b6c4a21;color:#e3cfb7;font-size:12px}
+.am-workshop-section .am-section-list .am-category-icon .am-inline-icon{width:18px;height:18px;color:#d9a25f}
+.am-workshop-section .am-section-card-tag{flex:none;padding:5px 8px;border:1px solid #a48a6f47;border-radius:6px;background:#2c2520;color:#d8b588;font-size:11px;line-height:1.25}
+.am-workshop-section .am-request-content .am-request-metadata{margin:2px 0}
+.am-workshop-section .am-section-price{font-size:13px;color:#cbb59e}
+.am-workshop-section .am-service-card .am-request-top>.am-star-rating{justify-content:flex-end;max-width:42%;text-align:right}
+.am-workshop-section .am-service-avatar{background:#514235;color:#e4c59c;font-size:13px}
+.am-workshop-section .am-provider-name{font-weight:650;font-size:15px;color:#f0e6dc;overflow-wrap:anywhere}
+.am-workshop-section .am-provider-name:hover{color:#eeb76e}
+.am-workshop-section .am-discussion-aside h2::before{content:none}
+.am-workshop-section .am-section-aside-copy{font-size:14px;line-height:1.55;color:#d4c6b8;border-top:1px solid #a68b6f26;padding-top:12px;margin:3px 0}
+.am-workshop-section .am-section-aside-link{font-size:13px;color:#d9b789;text-align:center;padding:8px 0}
+.am-workshop-section .am-section-footer{display:flex;flex-wrap:wrap;gap:12px;color:#a89b90;font-size:11px;padding:8px 2px 14px}
+.am-workshop-section header .am-mobile-head a[aria-label^="Выбрать местоположение"]{display:none!important}
+@media(min-width:1250px){
+ .am-workshop-section .am-section-filters{flex:1;justify-content:flex-end}
+ .am-workshop-section .am-section-actions{min-height:39px}
+}
+@media(min-width:901px){
+ .am-workshop-section .am-feed-heading .am-section-scope{margin-bottom:0}
+ .am-workshop-section .am-section-filters select{min-width:100px}
+}
+@media(max-width:900px){
+ .am-workshop-section .am-section-scope{margin:6px 0 3px;min-height:31px;font-size:11px}
+ .am-workshop-section .am-section-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
+ .am-workshop-section .am-section-filters select{max-width:none;min-height:36px;font-size:12px}
+ .am-workshop-section .am-section-actions{padding:0 1px;gap:6px}
+ .am-workshop-section .am-section-description{font-size:11px;flex:1;min-width:120px}
+ .am-workshop-section .am-section-shortcuts{font-size:11px;gap:5px}
+ .am-workshop-section .am-section-shortcuts a{padding:6px}
+ .am-workshop-section .am-section-action{font-size:12px;padding:7px 8px}
+ .am-workshop-section .am-section-card-tag{font-size:10px;padding:4px 6px}
+ .am-workshop-section .am-section-price{font-size:12px}
+ .am-workshop-section .am-provider-name{font-size:14px}
+ .am-workshop-section .am-service-card .am-star-rating{font-size:12px}
+ .am-workshop-section .am-service-card .am-star-rating small{font-size:10px}
+}
+@media(max-width:520px){
+ .am-workshop-section .am-section-scope{margin-top:-7px}
+ .am-workshop-section .am-section-list .am-category-icon{font-size:11px;padding:3px 6px}
+ .am-workshop-section .am-section-list .am-category-icon .am-inline-icon{width:16px;height:16px}
+ .am-workshop-section .am-section-actions .am-section-shortcuts{flex:1;min-width:0}
+ .am-workshop-section .am-section-actions .am-section-action{margin-left:auto}
+}
