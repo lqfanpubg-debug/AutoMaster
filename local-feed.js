@@ -443,7 +443,7 @@ function mountWorkshopSection(){
   count.textContent='Показано '+Math.min(items.length,limit)+' из '+items.length+(services?' · '+l.city:' · Вся Россия');
   more.hidden=limit>=items.length;reset.hidden=!q&&!cat.value&&sort.selectedIndex===0;
   end.textContent=items.length?'':'Ничего не найдено. Попробуйте изменить фильтры.';
-  $('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===cat.value)));
+  $$('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===cat.value)));
  }
  [cat,sort].forEach(e=>e.addEventListener('change',()=>render()));search.addEventListener('input',()=>render());more.addEventListener('click',()=>{limit+=12;render(true)});reset.addEventListener('click',()=>{cat.value='';sort.selectedIndex=0;search.value='';render()});render();
 }
