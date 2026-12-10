@@ -18,3 +18,5 @@
 .am-order-done-mark{font-size:13px}
 .am-my-order-completed .am-category-icon{padding:4px 7px;border:1px solid #aa876834;border-radius:6px;background:#8b6c4a21;color:#e3cfb7}
 @media(max-width:600px){.am-my-orders-head h2{font-size:18px}.am-completed-order-heading h3{font-size:17px}.am-orders-workshop .am-feed-meta{font-size:11px}}
+
+.am-orders-workshop .am-catalog-workshop-filters #am-feed-sort{max-width:none;width:100%}

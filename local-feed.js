@@ -537,7 +537,7 @@ function mountRequestDetail(id){
  const details=el('section','panel am-detail am-request-overview'),authorBlock=el('div','am-request-author');
  const avatar=el('span','am-community-avatar',initials(r.author)),person=el('div','am-person-info'),personLine=el('div','am-person-line');
  personLine.append(el('b','',r.author),roleTag('Автовладелец'));person.append(personLine,reputation(personRating(r.author)),el('small','',formatTime(r.minutes)+' · '+r.district+' · демо'));
- authorBlock.append(avatar,person,el('span','am-request-state','Ищет мастера'));
+ const state=el('span','am-request-state'),stateLamp=el('span','am-status-lamp');stateLamp.append(iconGraphic('service'),el('span','','Ищет мастера'));state.append(stateLamp);authorBlock.append(avatar,person,state);
  details.append(authorBlock,requestMetadata(r),el('p','am-request-description',r.description));
  const gallery=fullGallery(r);if(gallery){gallery.classList.add('am-request-gallery');details.append(el('h2','am-detail-subtitle','Фотографии'),gallery)}
  const nav=el('div','am-request-jump');

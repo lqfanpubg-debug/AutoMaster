@@ -80,3 +80,12 @@
  .am-workshop-inner .tabs a,.am-workshop-inner .am-catalog-tabs a{font-size:12px;padding:10px 6px}
 }
 @media(max-width:520px){.am-workshop-inner .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.am-workshop-inner .post>a:first-child{width:28%}.am-workshop-inner .post-img{min-height:90px;max-height:130px}.am-workshop-inner .post-meta .status{margin-left:0}.am-workshop-inner .action-card,.am-workshop-inner .directory-link{padding:10px}}
+
+/* Detail pages share the framed dashboard look; stationary to keep long text readable. */
+.am-workshop-inner .am-request-overview .am-request-state{border:1px solid #d29c5d85;background:#201910;padding:6px 9px;border-radius:6px;box-shadow:inset 0 1px 3px #0009}
+.am-workshop-inner .am-request-overview .am-request-state::before{display:none;content:none}
+.am-workshop-inner .am-request-overview .am-status-lamp{display:inline-flex;align-items:center;gap:6px;color:#e7aa65;font-size:10px;font-weight:700;letter-spacing:.035em;text-transform:uppercase}
+.am-workshop-inner .am-request-overview .am-status-lamp .am-inline-icon{width:15px;height:15px;color:inherit}
+.am-workshop-inner .am-request-metadata .am-category-icon{padding:4px 8px;border:1px solid #aa876834;border-radius:6px;background:#8b6c4a21;color:#e3cfb7;font-size:12px}
+.am-workshop-inner .am-request-metadata .am-category-icon .am-inline-icon{width:18px;height:18px;color:#dca15b}
+@media(min-width:1051px){.am-workshop-inner .role-banner::after{background-size:contain;background-position:right center}}
